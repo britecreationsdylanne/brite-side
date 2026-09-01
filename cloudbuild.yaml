@@ -18,6 +18,12 @@ steps:
       - '--platform'
       - 'managed'
       - '--allow-unauthenticated'
+      # The app imports ~600KB of Python; on throttled post-probe CPU a cold
+      # worker needs ~2 min. The HTTP probe keeps startup CPU boosted until
+      # the app truly answers, and min-instances=1 keeps one warm so users
+      # and deploys never hit the cold-start window (Sep 2026 incident).
+      - '--startup-probe=httpGet.path=/health,initialDelaySeconds=5,periodSeconds=5,timeoutSeconds=4,failureThreshold=48'
+      - '--min-instances=1'
       - '--set-env-vars=ANTHROPIC_API_KEY=${_ANTHROPIC_API_KEY},SENDGRID_API_KEY=${_SENDGRID_API_KEY},SENDGRID_FROM_EMAIL=${_SENDGRID_FROM_EMAIL},SENDGRID_FROM_NAME=${_SENDGRID_FROM_NAME},GOOGLE_CLIENT_ID=${_GOOGLE_CLIENT_ID},GOOGLE_CLIENT_SECRET=${_GOOGLE_CLIENT_SECRET},FLASK_SECRET_KEY=${_FLASK_SECRET_KEY},SLACK_WEBHOOK_URL=${_SLACK_WEBHOOK_URL},JOB_SECRET=${_JOB_SECRET},EDITOR_EMAILS=${_EDITOR_EMAILS},GCS_MEDIA_BUCKET=${_GCS_MEDIA_BUCKET},DEV_AUTH_MODE=false'
 
 images:
