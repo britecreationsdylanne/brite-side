@@ -119,15 +119,23 @@ class _DocRef:
                 for part in parts[:-1]:
                     target = target.setdefault(part, {})
                 leaf = parts[-1]
-                if isinstance(value, Increment):
-                    target[leaf] = (target.get(leaf) or 0) + value.n
-                elif isinstance(value, ArrayUnion):
+                # Match sentinels by class name, not isinstance: when the real
+                # google-cloud-firestore library is installed but its client
+                # can't connect (creds exist on the machine but are unusable),
+                # feed.py's _fx is the real module and hands us ITS sentinel
+                # objects. Their attrs differ too: real Increment carries
+                # .value, ours carries .n.
+                kind = type(value).__name__
+                if kind == 'Increment':
+                    n = value.n if isinstance(value, Increment) else value.value
+                    target[leaf] = (target.get(leaf) or 0) + n
+                elif kind == 'ArrayUnion':
                     cur = list(target.get(leaf) or [])
                     for v in value.values:
                         if v not in cur:
                             cur.append(v)
                     target[leaf] = cur
-                elif isinstance(value, ArrayRemove):
+                elif kind == 'ArrayRemove':
                     cur = [v for v in (target.get(leaf) or []) if v not in value.values]
                     target[leaf] = cur
                 else:
@@ -174,8 +182,10 @@ class _Query:
                 rows = [r for r in rows if (r[1].get(field) or '') > value]
         if self._order:
             field, direction = self._order
+            # Accept both our Query.DESCENDING ('desc') and the real
+            # library's ('DESCENDING') — see the sentinel note in update().
             rows.sort(key=lambda r: r[1].get(field) or '',
-                      reverse=(direction == Query.DESCENDING))
+                      reverse=str(direction).lower().startswith('desc'))
         if self._cap is not None:
             rows = rows[:self._cap]
         for doc_id, data in rows:
