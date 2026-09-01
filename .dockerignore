@@ -25,3 +25,6 @@ node_modules/
 service-account*.json
 gcp-credentials*.json
 credentials.json
+
+# Owner-private folder (changelog, proposals, dev data) never ships
+local-only/

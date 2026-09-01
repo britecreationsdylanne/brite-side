@@ -51,3 +51,13 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Large local media (never commit; local-only anyway)
+local-only/**/*.mov
+local-only/**/*.mp4
+local-only/.venv/
+local-only/.devdata-*.json
+
+# dev-only artifacts
+local-only/.dev-secret
+local-only/.devdata-*.json*

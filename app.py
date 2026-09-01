@@ -20,8 +20,10 @@ import pytz
 # Chicago timezone for timestamps
 CHICAGO_TZ = pytz.timezone('America/Chicago')
 
-from flask import Flask, request, jsonify, send_from_directory, redirect, session, url_for, Response
-from flask_cors import CORS
+from urllib.parse import quote
+from flask import send_file, Flask, request, jsonify, send_from_directory, redirect, session, url_for, Response
+from backend.common import as_int, as_bool, api_error as _common_api_error, json_body, require_user, require_editor
+from backend.feed import MASCOT_POSES   # one pose list for routes and the media whitelist
 from authlib.integrations.flask_client import OAuth
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -73,18 +75,34 @@ app = Flask(__name__, static_folder=None)
 # front-end is ever introduced.
 
 # Fix for running behind Cloud Run's proxy
-app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
+# x_for=0: remote_addr stays the real peer, so a client cannot forge
+# X-Forwarded-For to pass the private-network guard on dev impersonation.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=0, x_proto=1, x_host=1)
 
 # Session configuration for OAuth
 flask_key = os.environ.get('FLASK_SECRET_KEY')
 if flask_key:
     app.secret_key = flask_key
     print("[OK] Flask secret key loaded from environment")
+elif os.environ.get('DEV_AUTH_MODE', '').lower() == 'true':
+    # Dev: a stable per-machine secret so the reloader does not log everyone out.
+    _dev_key_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'local-only', '.dev-secret')
+    try:
+        if not os.path.exists(_dev_key_path):
+            with open(_dev_key_path, 'w') as _f:
+                _f.write(secrets.token_hex(32))
+        app.secret_key = open(_dev_key_path).read().strip()
+    except Exception:
+        app.secret_key = secrets.token_hex(32)
 else:
     app.secret_key = secrets.token_hex(32)
     print("[WARNING] Flask secret key auto-generated - sessions will not persist across restarts. Set FLASK_SECRET_KEY env var.")
 
-app.config['SESSION_COOKIE_SECURE'] = True
+# Secure cookies in production; local dev serves plain HTTP to phones on the
+# LAN, where a Secure cookie would never be stored (and the role switcher
+# would silently do nothing).
+app.config['SESSION_COOKIE_SECURE'] = os.environ.get('DEV_AUTH_MODE', '').lower() != 'true'
+app.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024   # 25 MB: media uploads fit, memory floods do not
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['PERMANENT_SESSION_LIFETIME'] = 86400 * 7  # 7 days
@@ -140,6 +158,17 @@ def get_current_user():
     if user:
         return user
     if DEV_AUTH_MODE:
+        # Dev role switcher: test the app as anyone (editor, contributor, or a
+        # custom address) via /api/dev/switch-user. Session-scoped, dev only.
+        dev_user = session.get('dev_user')
+        if dev_user:
+            return dev_user
+        # The stand-in editor identity is handed out ONLY to this machine.
+        # Another device on the Wi-Fi gets no identity until it picks one on
+        # the dev sign-in page — never a silent editor login.
+        ra = (request.remote_addr or '') if request else ''
+        if not (ra.startswith('127.') or ra == '::1'):
+            return None
         # DEV_AUTH_NAME / DEV_AUTH_EMAIL let local work (e.g. seeding feed
         # content) carry a real identity instead of the stand-in marker.
         # Dev-mode only — never active in production.
@@ -287,6 +316,15 @@ try:
 except Exception as e:
     print(f"[WARNING] Firestore not available: {e}")
 
+# DEV_AUTH_MODE only: back the employee/submission layer with the same kind of
+# in-memory store the feed uses, so profile editing, submissions, and the
+# roster are fully testable locally. Never active in production.
+if not firestore_client and DEV_AUTH_MODE:
+    from backend.devstore import MemDB
+    firestore_client = MemDB(persist_path=os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), 'local-only', '.devdata-app.json'))
+    print("[DEV] Persistent local data store active (employees, submissions, editors)")
+
 
 def _emp_key(email):
     return (email or '').strip().lower()
@@ -339,6 +377,10 @@ def delete_employee(email):
         return False
     try:
         firestore_client.collection(EMPLOYEES_COLLECTION).document(_emp_key(email)).delete()
+        # A removal is final against the sync too: the tombstone stops the
+        # BigQuery sync from ever pulling this person back (D6-47).
+        firestore_client.collection('sync_tombstones').document(_emp_key(email)).set(
+            {'email': _emp_key(email), 'at': _now_iso()})
         return True
     except Exception as e:
         print(f"[WARNING] Firestore delete failed: {e}")
@@ -427,6 +469,24 @@ def sanitize_basic_html(text):
 _SAFE_URL_SCHEMES = ('http://', 'https://', 'mailto:')
 
 
+def _clean_phone(value):
+    """Work phone: digits, spaces, +, (), -, . only; 32 chars max."""
+    import re as _re
+    return _re.sub(r'[^0-9+() .\-]', '', str(value or ''))[:32].strip()
+
+
+def _clean_linkedin(value):
+    """LinkedIn profile link: only linkedin.com URLs are kept (https forced)."""
+    v = str(value or '').strip()[:200]
+    if not v:
+        return ''
+    if not v.lower().startswith(('http://', 'https://')):
+        v = 'https://' + v
+    v = v.replace('http://', 'https://', 1)
+    host = v.split('/')[2].lower() if v.count('/') >= 2 else ''
+    return v if host == 'linkedin.com' or host.endswith('.linkedin.com') else ''
+
+
 def safe_url(url):
     """Attribute-safe URL for src/href interpolation.
 
@@ -442,6 +502,25 @@ def safe_url(url):
     return ''
 
 
+_RATE = {}
+
+
+def _rate_ok(key, limit, window_s):
+    """Tiny in-process rate limiter (per instance) for abuse-prone actions."""
+    import time as _t
+    now = _t.time()
+    hits = [t for t in _RATE.get(key, []) if now - t < window_s]
+    if len(hits) >= limit:
+        _RATE[key] = hits
+        return False
+    hits.append(now)
+    _RATE[key] = hits
+    return True
+
+
+_as_bool = as_bool
+
+
 def _as_bday_int(value):
     """Coerce a birthday month/day to a plain int, mapping null / '' / bad input
     to 0 (= unknown). Guards the birthdays endpoint against a TypeError when a
@@ -449,9 +528,12 @@ def _as_bday_int(value):
     if value is None or value == '':
         return 0
     try:
-        return int(value)
+        n = int(value)
     except (TypeError, ValueError):
         return 0
+    # Out-of-range month/day values are 'unknown', never stored as-is
+    # (an audit entered 13/40 and it was accepted).
+    return n if 0 <= n <= 31 else 0
 
 
 class DataUnavailable(Exception):
@@ -499,7 +581,59 @@ def is_local_dev():
 
 
 # Paths reachable without a signed-in session.
-_PUBLIC_EXACT = {'/', '/health', '/auth/login', '/auth/callback', '/auth/logout'}
+_PUBLIC_EXACT = {'/', '/health', '/auth/login', '/auth/callback', '/auth/logout', '/dev/login', '/dev/phone'}
+
+
+def _api_error(code, message):
+    return jsonify({'success': False, 'error': message}), code
+
+
+@app.errorhandler(400)
+def _h400(e):
+    return _api_error(400, 'Bad request') if request.path.startswith('/api/') else e
+
+
+@app.errorhandler(404)
+def _h404(e):
+    return _api_error(404, 'Not found') if request.path.startswith('/api/') else e
+
+
+@app.errorhandler(405)
+def _h405(e):
+    return _api_error(405, 'Method not allowed') if request.path.startswith('/api/') else e
+
+
+@app.errorhandler(413)
+def _h413(e):
+    return _api_error(413, 'That request is too large (25 MB max)') if request.path.startswith('/api/') else e
+
+
+@app.errorhandler(415)
+def _h415(e):
+    return _api_error(415, 'Send JSON (Content-Type: application/json)') if request.path.startswith('/api/') else e
+
+
+@app.errorhandler(Exception)
+def _h500(e):
+    # API callers get a JSON envelope, never a traceback page (the Werkzeug
+    # debugger page leaks source and paths to anyone on the network).
+    from werkzeug.exceptions import HTTPException
+    if isinstance(e, HTTPException):
+        return e
+    safe_print(f"[API] Unhandled error on {request.path}: {e!r}")
+    if request.path.startswith('/api/'):
+        return _api_error(500, 'Something went wrong on our side. The team has the details.')
+    return 'Something went wrong.', 500
+
+
+@app.before_request
+def _json_shape_gate():
+    """API JSON bodies must be objects. Arrays / scalars used to reach
+    handlers and explode as 500s."""
+    if request.path.startswith('/api/') and request.method in ('POST', 'PUT', 'PATCH') and request.is_json:
+        body = request.get_json(silent=True)
+        if body is not None and not isinstance(body, dict):
+            return _api_error(400, 'Request body must be a JSON object')
 
 
 @app.before_request
@@ -515,23 +649,25 @@ def _auth_gate():
     - Everything else under /api/: newsletter-team (editor) only.
     - Any other page (e.g. /templates/*): requires a signed-in session.
 
-    Dev mode (DEV_AUTH_MODE=true) bypasses enforcement; handlers still see the
-    stand-in editor user from get_current_user().
+    Dev mode (DEV_AUTH_MODE=true) bypasses OAuth only: get_current_user()
+    supplies the stand-in (or switched) identity and every role check below
+    runs exactly as in production, so the local role switcher truly enforces
+    contributor vs editor rights (audit finding: the old full bypass let the
+    Contributor test identity edit the roster).
     """
-    if is_local_dev():
-        return
-
     path = request.path
     if path in _PUBLIC_EXACT or path.startswith('/static/'):
         return
     if path.startswith('/api/jobs/'):
         return  # authenticated by X-Job-Secret in the handler
+    if is_local_dev() and path in ('/api/dev/switch-user', '/api/dev/snapshot', '/api/dev/restore', '/api/dev/sanity'):
+        return  # dev-only endpoints (each 404s in prod and off loopback/LAN)
 
     user = get_current_user()
     if not user:
         if path.startswith('/api/'):
             return jsonify({'success': False, 'error': 'Authentication required'}), 401
-        return redirect('/auth/login')
+        return redirect('/dev/login' if DEV_AUTH_MODE else '/auth/login')
 
     if path.startswith('/api/'):
         # Contributor-accessible surface: any signed-in @brite.co user.
@@ -542,7 +678,25 @@ def _auth_gate():
         if (path == '/api/me' or path.startswith('/api/me/')
                 or path.startswith('/api/submit') or path == '/api/upload-media'
                 or path.startswith('/api/feed/') or path == '/api/directory'
-                or path == '/api/media/og-preview'):
+                or path == '/api/suggestions'
+                or path == '/api/integrations'
+                or path == '/api/integrations/clickup/task'
+                or path == '/api/integrations/assembly/give'
+                or path == '/api/integrations/drive/files'
+                or path == '/api/groups' or path.startswith('/api/groups/')
+                or path == '/api/events' or path.startswith('/api/events/')
+                or path == '/api/reminders' or path.startswith('/api/reminders/')
+                or path == '/api/milestones' or path.startswith('/api/milestones/')
+                or path == '/api/onboarding' or path.startswith('/api/onboarding/')
+                or path.startswith('/api/media/')
+                # platform administration: these check platform-admin (editor
+                # OR leader) themselves - the blanket editor gate must not
+                # lock leaders out (D5)
+                or path == '/api/admin/platform' or path == '/api/admin/roles'
+                or path == '/api/admin/media/dedupe'
+                # the audit trail scopes itself: platform admins see all,
+                # group admins their groups, everyone else 403 (QA-D-01)
+                or path == '/api/admin/audit'):
             return
         # Editor-only for everything else (roster, AI, render, send, drafts, ...).
         if not is_editor(user):
@@ -575,6 +729,152 @@ def find_employee(name):
 # ============================================================================
 # OAUTH AUTHENTICATION ROUTES
 # ============================================================================
+
+def _dev_switch_allowed():
+    ra = request.remote_addr or ''
+    return (ra.startswith('127.') or ra == '::1' or ra.startswith('10.') or ra.startswith('192.168.')
+            or any(ra.startswith('172.%d.' % n) for n in range(16, 32)))
+
+
+@app.route('/api/dev/switch-user', methods=['POST'])
+def dev_switch_user():
+    """DEV_AUTH_MODE only: impersonate any identity for local testing so the
+    app can be experienced as an editor, a contributor, or anyone specific.
+    Does not exist in production (404s because the gate rejects and the mode
+    is off)."""
+    if not DEV_AUTH_MODE:
+        return jsonify({'success': False, 'error': 'Not available'}), 404
+    # Dev impersonation only from this machine or the private LAN (phone
+    # testing), never from anything routable.
+    if not _dev_switch_allowed():
+        return jsonify({'success': False, 'error': 'Not available'}), 404
+    data = json_body()
+    email = (data.get('email') or '').strip().lower()
+    if not email:
+        session.pop('dev_user', None)
+        return jsonify({'success': True, 'reset': True})
+    name = (data.get('name') or '').strip().replace('<', '').replace('>', '')[:80]
+    if not name:
+        emp = get_employee(email) or {}
+        name = emp.get('name') or email.split('@')[0].replace('.', ' ').title()
+    # Permanent so a phone's installed app stays signed in across launches.
+    session.permanent = True
+    session['dev_user'] = {'email': email, 'name': name, 'picture': ''}
+    return jsonify({'success': True, 'email': email, 'name': name,
+                    'is_editor': is_editor({'email': email})})
+
+
+_DEV_SNAPSHOT = {}
+
+
+@app.route('/api/dev/snapshot', methods=['POST'])
+def dev_snapshot():
+    """DEV only, loopback only: remember the whole local store so a test
+    run can put it back exactly (see /api/dev/restore). 404 unless the
+    local JSON store is active."""
+    if not DEV_AUTH_MODE or not _dev_switch_allowed() or not hasattr(firestore_client, 'snapshot'):
+        return jsonify({'success': False, 'error': 'Not available'}), 404
+    _DEV_SNAPSHOT['data'] = firestore_client.snapshot()
+    return jsonify({'success': True, 'collections': len(_DEV_SNAPSHOT['data'])})
+
+
+@app.route('/api/dev/restore', methods=['POST'])
+def dev_restore():
+    """DEV only, loopback only: put the local store back to the last
+    snapshot (or to the JSON body's `data` if given)."""
+    if not DEV_AUTH_MODE or not _dev_switch_allowed() or not hasattr(firestore_client, 'restore'):
+        return jsonify({'success': False, 'error': 'Not available'}), 404
+    body = json_body()
+    data = body.get('data') if isinstance(body.get('data'), dict) else _DEV_SNAPSHOT.get('data')
+    if data is None:
+        return jsonify({'success': False, 'error': 'No snapshot to restore'}), 400
+    firestore_client.restore(data)
+    return jsonify({'success': True, 'collections': len(data)})
+
+
+_DEV_SANITY = {'data': None}
+
+
+@app.route('/api/dev/sanity', methods=['GET', 'POST'])
+def dev_sanity():
+    """DEV only, loopback only: the frontend's self-check drop box (D7-07).
+    The app, booted with ?sanity=1, renders its key views and POSTs
+    {profile, feed, directory} booleans here; tools/screenshots.sh reads
+    them back and fails loudly on a false."""
+    if not DEV_AUTH_MODE or not _dev_switch_allowed():
+        return jsonify({'success': False, 'error': 'Not available'}), 404
+    if request.method == 'POST':
+        _DEV_SANITY['data'] = request.get_json(silent=True) or {}
+        return jsonify({'success': True})
+    return jsonify({'success': True, 'results': _DEV_SANITY['data']})
+
+
+@app.route('/dev/phone')
+def dev_phone_frame():
+    """DEV only, loopback/LAN only: a same-origin wrapper holding the app in a
+    true phone-sized iframe, used by local-only/tools/screenshots.sh because
+    headless Chrome never shrinks below about 500 px. ?as=<email>&path=<path>&w=390&h=844"""
+    if not DEV_AUTH_MODE or not _dev_switch_allowed():
+        return jsonify({'success': False, 'error': 'Not available'}), 404
+    as_email = (request.args.get('as') or '').strip().lower()
+    path = request.args.get('path') or '/'
+    if not path.startswith('/') or path.startswith('//'):
+        path = '/'
+    w = max(320, min(600, as_int(request.args.get('w'), default=390)))
+    h = max(480, min(1400, as_int(request.args.get('h'), default=844)))
+    # The framed app knows it plays a phone: touch=1 flags a mobile DEVICE
+    # (D11-01 flat posts key off the device, not the width). It must land
+    # in the query string, BEFORE any #hash.
+    base_path, _, frag = path.partition('#')
+    path = base_path + ('&' if '?' in base_path else '?') + 'touch=1' + (('#' + frag) if frag else '')
+    src = '/dev/login?as=%s&next=%s' % (quote(as_email), quote(path, safe='')) if as_email else path
+    return ('<!DOCTYPE html><html><head><meta charset="utf-8"><title>phone frame</title></head>'
+            '<body style="margin:0;background:#fff"><iframe id="f" src="%s" style="border:0;display:block;width:%dpx;height:%dpx"></iframe>'
+            '<script>setInterval(function(){try{document.getElementById("f").contentWindow.scrollTo(0,0);}catch(e){}},250);</script></body></html>' % (src, w, h))
+
+
+@app.route('/dev/login')
+def dev_login_page():
+    """DEV_AUTH_MODE only: a device on the Wi-Fi (phone testing) has no
+    identity until it picks one here. Never a silent editor login."""
+    if not DEV_AUTH_MODE:
+        return redirect('/auth/login')
+    # /dev/login?as=<email> signs in as that person directly (phone bookmarks,
+    # the manual's screenshot script); same LAN/loopback rule as switch-user.
+    as_email = (request.args.get('as') or '').strip().lower()
+    if as_email and _dev_switch_allowed():
+        emp = get_employee(as_email) or {}
+        name = emp.get('name') or as_email.split('@')[0].replace('.', ' ').title()
+        session.permanent = True
+        session['dev_user'] = {'email': as_email, 'name': name, 'picture': ''}
+        nxt = request.args.get('next') or '/'
+        if not nxt.startswith('/') or nxt.startswith('//'):
+            nxt = '/'
+        return redirect(nxt)
+    people = sorted([e for e in list_employees() if e.get('active') is not False],
+                    key=lambda e: (e.get('name') or '').lower())
+    options = ''.join('<option value="%s">%s%s</option>' % (
+        (e.get('email') or '').lower(), (e.get('name') or e.get('email') or ''),
+        ' (editor)' if is_editor({'email': (e.get('email') or '').lower()}) else '') for e in people)
+    # The installable-app tags ride on this page too: iOS captures them from
+    # whatever page is showing when the person taps Add to Home Screen, and a
+    # signed-out phone is showing THIS page, not index.html.
+    return ('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+            '<title>BriteSide dev sign-in</title>'
+            '<link rel="manifest" href="/static/manifest.webmanifest">'
+            '<meta name="mobile-web-app-capable" content="yes">'
+            '<meta name="apple-mobile-web-app-capable" content="yes">'
+            '<meta name="apple-mobile-web-app-title" content="BriteSide">'
+            '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
+            '<meta name="theme-color" content="#F7FAFC">'
+            '<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">'
+            '<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#F4F7FB;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}'
+            '.c{background:#fff;border-radius:18px;padding:28px;max-width:380px;width:90%;box-shadow:0 12px 40px rgba(39,45,63,.15)}h1{font-size:20px;color:#272D3F;margin:0 0 6px}p{color:#5b6470;font-size:13.5px;margin:0 0 16px}'
+            'select,button{width:100%;font-size:15px;padding:11px 12px;border-radius:10px;border:1.5px solid #E1E7EF;margin-bottom:10px}button{background:#018181;color:#fff;border:none;font-weight:600;cursor:pointer}</style></head>'
+            '<body><div class="c"><h1>Local testing sign-in</h1><p>This is the development server. Pick who you want to test as.</p>'
+            '<select id="who">' + options + '</select><button onclick="go()">Continue</button></div>'
+            '<script>function go(){var e=document.getElementById("who").value;fetch("/api/dev/switch-user",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:e})}).then(function(){location.href="/";});}</script></body></html>')
+
 
 @app.route('/auth/login')
 def auth_login():
@@ -628,9 +928,10 @@ def auth_callback():
 
 @app.route('/auth/logout')
 def auth_logout():
-    """Clear session and redirect to login"""
+    """Clear session (real and dev identities) and redirect to login"""
     session.pop('user', None)
-    return redirect('/auth/login')
+    session.pop('dev_user', None)
+    return redirect('/dev/login' if DEV_AUTH_MODE else '/auth/login')
 
 
 # ============================================================================
@@ -642,13 +943,19 @@ def _serve_app(entry_mode=False):
     submission form. Auth is enforced by the _auth_gate before_request."""
     user = get_current_user()
     if not user:
-        return redirect('/auth/login')
+        return redirect('/dev/login' if DEV_AUTH_MODE else '/auth/login')
 
     try:
-        with open('index.html', 'r', encoding='utf-8') as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html'), 'r', encoding='utf-8') as f:
             html = f.read()
-    except FileNotFoundError:
-        return 'index.html not found', 404
+        _serve_app.cached = html
+    except OSError as exc:
+        # Disk hiccup (sleep/permissions): serve the last good copy rather
+        # than a blank error page.
+        html = getattr(_serve_app, 'cached', None)
+        if html is None:
+            return 'index.html not found', 404
+        safe_print(f"[APP] index.html read failed ({exc!r}); served cached copy")
 
     auth_user = {
         'email': user.get('email', ''),
@@ -658,7 +965,8 @@ def _serve_app(entry_mode=False):
     }
     user_script = (
         '<script>\n'
-        '    window.AUTH_USER = ' + json.dumps(auth_user) + ';\n'
+        '    window.AUTH_USER = ' + json.dumps(auth_user).replace('</', '<\\/') + ';\n'
+        '    window.DEV_MODE = ' + ('true' if DEV_AUTH_MODE else 'false') + ';\n'
         '    window.SUBMIT_ENTRY_MODE = ' + ('true' if entry_mode else 'false') + ';\n'
         '    </script>\n</head>'
     )
@@ -719,7 +1027,7 @@ def get_employees():
         return jsonify({"success": False, "error": str(e)}), 503
     except Exception as e:
         safe_print(f"[API] Error fetching employees: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/employees/birthdays')
@@ -730,6 +1038,7 @@ def get_birthdays():
         if not month or month < 1 or month > 12:
             return jsonify({"success": False, "error": "Valid month parameter (1-12) required"}), 400
 
+        all_employees = list_employees(strict=True)
         birthday_employees = [
             {
                 "name": emp.get("name", ""),
@@ -740,21 +1049,33 @@ def get_birthdays():
                 "birthday_month": _as_bday_int(emp.get("birthday_month")),
                 "image_url": emp.get("photo_url", ""),
             }
-            for emp in list_employees(strict=True)
+            for emp in all_employees
             if _as_bday_int(emp.get("birthday_month")) == month and emp.get("active", True)
+            and not emp.get("hide_birthday")
         ]
 
         # Sort by day of month (values coerced to int above, so no None/str crash)
         birthday_employees.sort(key=lambda x: x["birthday_day"])
 
+        # Active people with NO birthday on file. Previously these were silently
+        # skipped, so a month could look complete while the roster had gaps —
+        # the builder surfaces this list so someone can go fill them in.
+        missing_birthdays = sorted(
+            emp.get("name") or emp.get("email", "")
+            for emp in all_employees
+            if emp.get("active", True) and not _as_bday_int(emp.get("birthday_month"))
+        )
+
         month_name = MONTH_NAMES.get(month, str(month))
-        safe_print(f"[API] Found {len(birthday_employees)} birthdays in {month_name}")
+        safe_print(f"[API] Found {len(birthday_employees)} birthdays in {month_name} "
+                   f"({len(missing_birthdays)} people with no birthday on file)")
 
         return jsonify({
             "success": True,
             "month": month,
             "month_name": month_name,
             "birthdays": birthday_employees,
+            "missing_birthdays": missing_birthdays,
         })
 
     except DataUnavailable as e:
@@ -762,7 +1083,7 @@ def get_birthdays():
         return jsonify({"success": False, "error": str(e)}), 503
     except Exception as e:
         safe_print(f"[API] Error fetching birthdays: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/employees/anniversaries')
@@ -782,7 +1103,7 @@ def get_anniversaries():
         for emp in list_employees(strict=True):
             if _as_bday_int(emp.get("anniversary_month")) != month or not emp.get("active", True):
                 continue
-            yr = _as_bday_int(emp.get("anniversary_year"))
+            yr = as_int(emp.get("anniversary_year"), lo=1900, hi=2100)
             anniversary_employees.append({
                 "name": emp.get("name", ""),
                 "email": emp.get("email", ""),
@@ -810,14 +1131,14 @@ def get_anniversaries():
         return jsonify({"success": False, "error": str(e)}), 503
     except Exception as e:
         safe_print(f"[API] Error fetching anniversaries: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/employees/add', methods=['POST'])
 def add_employee():
     """Add a new employee to the list"""
     try:
-        data = request.json
+        data = json_body()
         name = data.get('name', '').strip()
         email = data.get('email', '').strip()
 
@@ -826,6 +1147,9 @@ def add_employee():
         if not email:
             return jsonify({"success": False, "error": "Employee email is required"}), 400
 
+        email = email.lower()
+        if '@' not in email or ' ' in email:
+            return jsonify({"success": False, "error": "That does not look like an email address"}), 400
         if get_employee(email):
             return jsonify({"success": False, "error": f"Employee with email {email} already exists"}), 409
 
@@ -836,6 +1160,8 @@ def add_employee():
             "birthday_day": _as_bday_int(data.get('birthday_day')),
             "department": (data.get('department') or '').strip(),
             "title": (data.get('title') or '').strip(),
+            "agency": (data.get('agency') or '').strip()[:120],
+            "location": (data.get('location') or '').strip()[:120],
         }
 
         if not upsert_employee(email, new_employee):
@@ -847,14 +1173,14 @@ def add_employee():
 
     except Exception as e:
         safe_print(f"[API] Error adding employee: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/employees/remove', methods=['DELETE'])
 def remove_employee():
     """Remove an employee from the list"""
     try:
-        data = request.json
+        data = json_body()
         email = data.get('email', '').strip().lower()
 
         if not email:
@@ -871,14 +1197,14 @@ def remove_employee():
 
     except Exception as e:
         safe_print(f"[API] Error removing employee: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/employees/update', methods=['PUT'])
 def update_employee():
     """Update an employee's details"""
     try:
-        data = request.json
+        data = json_body()
         email = data.get('email', '').strip().lower()
 
         if not email:
@@ -893,7 +1219,7 @@ def update_employee():
 
         if new_email and new_email != email:
             if get_employee(new_email):
-                return jsonify({"success": False, "error": f"Email {new_email} is already in use"}), 400
+                return jsonify({"success": False, "error": f"Email {new_email} is already in use"}), 409
 
         if 'name' in data:
             emp['name'] = (data.get('name') or '').strip()
@@ -901,18 +1227,28 @@ def update_employee():
             emp['department'] = (data.get('department') or '').strip()
         if 'title' in data:
             emp['title'] = (data.get('title') or '').strip()
-        if 'birthday_month' in data:
-            emp['birthday_month'] = _as_bday_int(data.get('birthday_month'))
-        if 'birthday_day' in data:
-            emp['birthday_day'] = _as_bday_int(data.get('birthday_day'))
-        if 'anniversary_month' in data:
-            emp['anniversary_month'] = _as_bday_int(data.get('anniversary_month'))
-        if 'anniversary_day' in data:
-            emp['anniversary_day'] = _as_bday_int(data.get('anniversary_day'))
+        if 'employment_type' in data:
+            emp['employment_type'] = (data.get('employment_type') or '').strip().lower()
+        if 'manager_email' in data:
+            emp['manager_email'] = (data.get('manager_email') or '').strip().lower()
+        for fld, hi in (('birthday_month', 12), ('birthday_day', 31), ('anniversary_month', 12), ('anniversary_day', 31)):
+            if fld in data:
+                val = as_int(data.get(fld), lo=0, hi=hi, default=-1)
+                if val < 0:
+                    return jsonify({"success": False, "error": f"{fld.replace('_', ' ')} must be 1-{hi}"}), 400
+                emp[fld] = val
         if 'anniversary_year' in data:
-            emp['anniversary_year'] = _as_bday_int(data.get('anniversary_year'))
+            emp['anniversary_year'] = as_int(data.get('anniversary_year'), lo=1900, hi=2100)
+        if 'agency' in data:
+            emp['agency'] = (data.get('agency') or '').strip()[:120]
+        if 'location' in data:
+            emp['location'] = (data.get('location') or '').strip()[:120]
+        if 'work_phone' in data:
+            emp['work_phone'] = _clean_phone(data.get('work_phone'))
+        if 'linkedin_url' in data:
+            emp['linkedin_url'] = _clean_linkedin(data.get('linkedin_url'))
         if 'photo_url' in data:
-            emp['photo_url'] = (data.get('photo_url') or '').strip()
+            emp['photo_url'] = safe_url(data.get('photo_url') or '')
             # A manually chosen photo wins: photo_cached=True stops the BigQuery
             # sync from overwriting it with the Google thumbnail.
             emp['photo_cached'] = True
@@ -940,7 +1276,7 @@ def update_employee():
 
     except Exception as e:
         safe_print(f"[API] Error updating employee: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/employees/set-active', methods=['POST'])
@@ -949,7 +1285,7 @@ def set_employee_active():
     roster (so the sync won't re-create them), is excluded from the newsletter
     audience and birthdays, and is NEVER auto-reactivated by the BigQuery sync."""
     try:
-        data = request.json or {}
+        data = json_body()
         email = (data.get('email') or '').strip().lower()
         active = bool(data.get('active', True))
         if not email:
@@ -964,7 +1300,7 @@ def set_employee_active():
         return jsonify({"success": True, "email": email, "active": active})
     except Exception as e:
         safe_print(f"[API] Error setting active: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/editors', methods=['GET'])
@@ -983,7 +1319,7 @@ def set_editor():
     Env allow-list editors can never be demoted here."""
     if not firestore_client:
         return jsonify({'success': False, 'error': 'Firestore not available'}), 503
-    data = request.json or {}
+    data = json_body()
     email = (data.get('email') or '').strip().lower()
     grant = bool(data.get('editor'))
     if not email or not email.endswith('@' + ALLOWED_DOMAIN):
@@ -996,7 +1332,7 @@ def set_editor():
         return jsonify({'success': True, 'email': email, 'editor': grant or email in EDITOR_EMAILS})
     except Exception as e:
         safe_print(f"[API] Error setting editor: {e}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 # ============================================================================
@@ -1010,7 +1346,7 @@ def generate_joke():
         if not claude_client:
             return jsonify({"success": False, "error": "Claude AI is not available"}), 503
 
-        data = request.json
+        data = json_body()
         month = data.get('month', datetime.now(CHICAGO_TZ).strftime('%B'))
         theme = data.get('theme', 'jewelry and insurance')
 
@@ -1041,7 +1377,7 @@ def generate_joke():
     except Exception as e:
         safe_print(f"[API] Error generating jokes: {e}")
         traceback.print_exc()
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/generate-spotlight', methods=['POST'])
@@ -1051,7 +1387,7 @@ def generate_spotlight():
         if not claude_client:
             return jsonify({"success": False, "error": "Claude AI is not available"}), 503
 
-        data = request.json
+        data = json_body()
         name = data.get('name', '')
         fun_facts = data.get('fun_facts', '')
 
@@ -1100,17 +1436,39 @@ def generate_spotlight():
     except Exception as e:
         safe_print(f"[API] Error generating spotlight: {e}")
         traceback.print_exc()
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
+
+
+# Phrases that mean the model chatted at the user instead of rewriting. Any of
+# these in the output (which should be pure newsletter text) marks it invalid,
+# so assistant chatter can never reach a rendered — let alone sent — issue.
+_REWRITE_CHATTER_MARKERS = (
+    "happy to help", "i'd be happy", "i would be happy", "looks like",
+    "appears to be", "placeholder", "garbled", "could you please",
+    "please provide", "i notice", "i'm sorry", "i am sorry", "as an ai",
+)
+
+
+def _looks_like_chatter(text):
+    low = (text or '').lower()
+    return any(marker in low for marker in _REWRITE_CHATTER_MARKERS)
 
 
 @app.route('/api/rewrite-content', methods=['POST'])
 def rewrite_content():
-    """General-purpose content rewrite endpoint"""
+    """General-purpose content rewrite endpoint.
+
+    The model must answer in a strict JSON envelope ({"ok": ..., "rewritten":
+    ...}). Anything else — a refusal, a clarifying question, unparseable
+    output, or text that smells like assistant chatter — falls back to the
+    ORIGINAL input with fallback=true, so broken rewrites can never land in a
+    newsletter field (previously "I'd be happy to help rewrite that text..."
+    could reach a sent issue)."""
     try:
         if not claude_client:
             return jsonify({"success": False, "error": "Claude AI is not available"}), 503
 
-        data = request.json
+        data = json_body()
         content = data.get('content', '')
         tone = data.get('tone', 'fun and punny')
 
@@ -1125,8 +1483,13 @@ def rewrite_content():
             f"Requirements:\n"
             f"- Maintain the core message and facts\n"
             f"- Apply the requested tone consistently\n"
-            f"- Keep it concise — aim for 2-3 sentences max, no filler\n"
-            f"- Return ONLY the rewritten text, nothing else"
+            f"- Keep it concise — aim for 2-3 sentences max, no filler\n\n"
+            f"Answer with ONLY a JSON object, no markdown fences, in one of these two shapes:\n"
+            f'{{"ok": true, "rewritten": "<the rewritten text>"}}\n'
+            f'{{"ok": false}}\n\n'
+            f"Return ok=false when the original text is placeholder text, gibberish, or too "
+            f"short/garbled to rewrite meaningfully. Never ask questions, never explain, never "
+            f"add any text outside the JSON object."
         )
 
         response = claude_client.generate_content(
@@ -1136,13 +1499,33 @@ def rewrite_content():
             temperature=0.7,
         )
 
-        rewritten = response.get('content', content).strip()
+        raw = response.get('content', '').strip()
 
-        safe_print(f"[API] Content rewritten ({response.get('tokens', 0)} tokens, {response.get('latency_ms', 0)}ms)")
+        # Parse the envelope; every failure mode falls back to the original.
+        rewritten = None
+        try:
+            parsed = json.loads(_strip_code_fences(raw))
+            if isinstance(parsed, dict) and parsed.get('ok') is True:
+                candidate = (parsed.get('rewritten') or '').strip()
+                if candidate and not _looks_like_chatter(candidate):
+                    rewritten = candidate
+        except (ValueError, TypeError):
+            # Model ignored the protocol. Accept the raw text only if it can't
+            # be mistaken for chatter and isn't itself a JSON-ish fragment.
+            if raw and not raw.startswith('{') and not _looks_like_chatter(raw):
+                rewritten = raw
+
+        fallback = rewritten is None
+        if fallback:
+            rewritten = content
+            safe_print("[API] Rewrite fell back to original (unusable input or model chatter)")
+        else:
+            safe_print(f"[API] Content rewritten ({response.get('tokens', 0)} tokens, {response.get('latency_ms', 0)}ms)")
 
         return jsonify({
             "success": True,
             "rewritten": rewritten,
+            "fallback": fallback,
             "original_length": len(content),
             "rewritten_length": len(rewritten),
             "model": response.get('model', ''),
@@ -1154,7 +1537,7 @@ def rewrite_content():
     except Exception as e:
         safe_print(f"[API] Error rewriting content: {e}")
         traceback.print_exc()
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 # ============================================================================
@@ -1229,6 +1612,73 @@ def _optimize_image(file_bytes, detected_mime):
         return file_bytes, detected_mime, None
 
 
+@app.route('/api/admin/media/dedupe', methods=['POST'])
+def media_dedupe():
+    """Retroactive duplicate sweep (Dove: post-fix, not only upload-time):
+    hash every stored media file, keep the first copy of identical bytes,
+    rewrite every reference (posts, reminders, profile photos and covers) to
+    the kept URL, delete the extras, and fill media_index so the upload-time
+    check knows about history. Editors and platform admins only."""
+    user = get_current_user()
+    if not user:
+        return jsonify({'success': False, 'error': 'Not signed in'}), 401
+    import backend.groups as _g
+    if not (is_editor(user) or _g.is_platform_admin(user)):
+        return jsonify({'success': False, 'error': 'Admin access required'}), 403
+    dry = bool((request.get_json(silent=True) or {}).get('dry_run'))
+    if not gcs_client:
+        return jsonify({'success': True, 'status': 'waiting',
+                        'message': 'The sweep runs against Google Cloud Storage; it starts working the moment the GCS credential is added. Upload-time duplicate detection is already on.'})
+    import hashlib as _hl
+    bucket = gcs_client.bucket(GCS_MEDIA_BUCKET)
+    by_hash, url_map, removed, scanned = {}, {}, 0, 0
+    for blob in bucket.list_blobs(prefix='media/'):
+        scanned += 1
+        digest = _hl.sha256(blob.download_as_bytes()).hexdigest()
+        url = f"https://storage.googleapis.com/{GCS_MEDIA_BUCKET}/{blob.name}"
+        if digest in by_hash:
+            url_map[url] = by_hash[digest]
+        else:
+            by_hash[digest] = url
+            if firestore_client:
+                firestore_client.collection('media_index').document(digest).set(
+                    {'url': url, 'filename': blob.name.rsplit('/', 1)[-1], 'size': blob.size or 0,
+                     'first_by': '', 'at': _now_iso()}, merge=True)
+    if dry:
+        return jsonify({'success': True, 'status': 'preview', 'scanned': scanned,
+                        'duplicates_found': len(url_map),
+                        'duplicates': sorted(url_map.keys())[:50],
+                        'message': f'{scanned} files scanned, {len(url_map)} exact duplicate files found. Nothing was changed; confirm to merge them (byte-for-byte identical files only).'})
+    if url_map and firestore_client:
+        for snap in firestore_client.collection('posts').stream():
+            d = snap.to_dict() or {}
+            media = d.get('media') or []
+            new = [url_map.get(u, u) for u in media]
+            if new != media:
+                snap.reference.update({'media': new})
+        for snap in firestore_client.collection('reminders').stream():
+            d = snap.to_dict() or {}
+            if d.get('image') in url_map:
+                snap.reference.update({'image': url_map[d['image']]})
+        for snap in firestore_client.collection(EMPLOYEES_COLLECTION).stream():
+            d = snap.to_dict() or {}
+            patch = {}
+            for f in ('photo_url', 'cover_url'):
+                if d.get(f) in url_map:
+                    patch[f] = url_map[d[f]]
+            if patch:
+                snap.reference.set(patch, merge=True)
+        for dup_url in url_map:
+            try:
+                bucket.blob(dup_url.split(f'{GCS_MEDIA_BUCKET}/', 1)[1]).delete()
+                removed += 1
+            except Exception as e:
+                safe_print(f'[MEDIA] dedupe delete failed: {e}')
+    return jsonify({'success': True, 'status': 'done', 'scanned': scanned,
+                    'duplicates_removed': removed,
+                    'message': f'{scanned} files scanned, {removed} duplicate files removed and every reference repointed.'})
+
+
 @app.route('/api/upload-media', methods=['POST'])
 def upload_media():
     """Upload an image, gif, or video to GCS and return its public URL.
@@ -1247,6 +1697,20 @@ def upload_media():
         file_data = file.read()
         if not file_data:
             return jsonify({'success': False, 'error': 'Empty file'}), 400
+        # Duplicate detection (D4-02b): the same bytes uploaded again reuse the
+        # stored file instead of costing storage twice. Index: media_index/{sha256}.
+        import hashlib as _hl
+        digest = _hl.sha256(file_data).hexdigest()
+        if firestore_client:
+            try:
+                seen = firestore_client.collection('media_index').document(digest).get()
+                if seen.exists and (seen.to_dict() or {}).get('url'):
+                    prior = seen.to_dict()
+                    safe_print(f"[MEDIA] Duplicate upload reused {prior['url']}")
+                    return jsonify({'success': True, 'url': prior['url'], 'filename': prior.get('filename', ''),
+                                    'duplicate': True, 'size': prior.get('size', len(file_data))})
+            except Exception as e:
+                safe_print(f"[MEDIA] dedup lookup failed (non-fatal): {e}")
 
         # Prefer magic-bytes detection over client-supplied content type
         detected = _detect_mime(file_data) or (file.content_type or '')
@@ -1287,6 +1751,12 @@ def upload_media():
 
         public_url = f"https://storage.googleapis.com/{GCS_MEDIA_BUCKET}/{blob_path}"
         safe_print(f"[MEDIA] Uploaded {blob_path} ({len(final_data)} bytes, was {len(file_data)})")
+        if firestore_client:
+            try:
+                firestore_client.collection('media_index').document(digest).set(
+                    {'url': public_url, 'filename': unique_name, 'size': len(final_data), 'first_by': (get_current_user() or {}).get('email', ''), 'at': _now_iso()})
+            except Exception as e:
+                safe_print(f"[MEDIA] dedup index failed (non-fatal): {e}")
 
         return jsonify({
             'success': True,
@@ -1301,7 +1771,7 @@ def upload_media():
     except Exception as e:
         safe_print(f"[MEDIA UPLOAD ERROR] {str(e)}")
         traceback.print_exc()
-        return jsonify({'success': False, 'error': str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 # ---------------------------------------------------------------------------
@@ -1403,6 +1873,127 @@ def _extract_og(html_text, base_url):
     return result
 
 
+TENOR_API_KEY = os.environ.get('TENOR_API_KEY', '')
+
+
+def _tenor_search(q, sticker=False):
+    """One Tenor search for GIFs and stickers (stickers add searchfilter)."""
+    if not TENOR_API_KEY:
+        what = 'Stickers arrive' if sticker else 'GIF search activates'
+        return jsonify({'success': False,
+                        'error': what + ' the moment the free Tenor key is added to the server (TENOR_API_KEY).'}), 503
+    q = (q or '').strip()[:80]
+    if not q:
+        return jsonify({'success': False, 'error': 'Type something to search for'}), 400
+    params = {'key': TENOR_API_KEY, 'q': q, 'limit': 24, 'media_filter': 'gif,tinygif', 'contentfilter': 'medium'}
+    if sticker:
+        params['searchfilter'] = 'sticker'
+    try:
+        resp = http_requests.get('https://tenor.googleapis.com/v2/search', params=params, timeout=8)
+        results = (resp.json() or {}).get('results', [])
+        gifs = []
+        for r in results:
+            media = r.get('media_formats') or {}
+            full = (media.get('gif') or {}).get('url')
+            tiny = (media.get('tinygif') or {}).get('url') or full
+            if full:
+                gifs.append({'url': full, 'preview': tiny})
+        return jsonify({'success': True, 'gifs': gifs})
+    except Exception as e:
+        safe_print(f"[MEDIA] Tenor search failed: {e}")
+        return jsonify({'success': False, 'error': 'Search failed, try again'}), 502
+
+
+@app.route('/api/media/gif-search')
+def gif_search():
+    return _tenor_search(request.args.get('q'))
+
+
+@app.route('/api/media/sticker-search')
+def sticker_search():
+    return _tenor_search(request.args.get('q'), sticker=True)
+
+
+from backend.mascot import mascot_svg as _mascot_svg   # Brite the gem v4 (backend/mascot.py)
+
+
+@app.route('/api/media/mascot')
+def mascot_list():
+    """The Brite sticker pack. Real art dropped into static/mascot/ (see its
+    README) wins over the drawn placeholder, pose by pose."""
+    return jsonify({'success': True, 'poses': list(MASCOT_POSES),
+                    'urls': ['/api/media/mascot/' + p for p in MASCOT_POSES],
+                    'art': {p: bool(_mascot_art_file(p)) for p in MASCOT_POSES}})
+
+
+_MASCOT_ART_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'mascot')
+_MASCOT_ART_EXTS = (('webp', 'image/webp'), ('gif', 'image/gif'), ('png', 'image/png'), ('svg', 'image/svg+xml'))
+
+
+def _mascot_art_file(pose):
+    """The dropped-in art for a pose (animated formats first), or None."""
+    if pose not in MASCOT_POSES:
+        return None
+    for ext, mime in _MASCOT_ART_EXTS:
+        path = os.path.join(_MASCOT_ART_DIR, pose + '.' + ext)
+        if os.path.isfile(path):
+            return path, mime
+    return None
+
+
+@app.route('/api/media/mascot/<pose>')
+@app.route('/api/media/mascot/<pose>.svg')
+@app.route('/api/media/mascot/<pose>.png')
+def mascot_sticker(pose):
+    """Best available sticker for the pose: the art file if present, else the
+    drawn SVG placeholder. Same URL either way, so posts never break when the
+    art lands."""
+    pose = (pose or '').strip().lower()
+    art = _mascot_art_file(pose)
+    if art:
+        resp = send_file(art[0], mimetype=art[1], max_age=3600)
+        resp.headers['Cache-Control'] = 'public, max-age=3600'
+        return resp
+    svg = _mascot_svg(pose)
+    if not svg:
+        return jsonify({'success': False, 'error': 'Unknown pose'}), 404
+    resp = Response(svg, mimetype='image/svg+xml')
+    resp.headers['Cache-Control'] = 'public, max-age=3600'
+    return resp
+
+
+_TENOR_MEDIA_HOSTS = ('media.tenor.com', 'c.tenor.com')
+
+
+@app.route('/api/media/gif-import', methods=['POST'])
+def gif_import():
+    """Copy a chosen Tenor GIF into our own media bucket so feed posts keep
+    their same-pipeline-only media rule. Tenor hosts only; size-capped."""
+    if not gcs_client:
+        return jsonify({'success': False, 'error': 'Media storage is not available'}), 503
+    url = (json_body().get('url') or '').strip()
+    host = _urlparse(url).hostname or ''
+    if not url.startswith('https://') or host not in _TENOR_MEDIA_HOSTS:
+        return jsonify({'success': False, 'error': 'Only Tenor GIFs can be imported'}), 400
+    try:
+        resp = http_requests.get(url, timeout=10)
+        data = resp.content or b''
+        if resp.status_code != 200 or not data:
+            return jsonify({'success': False, 'error': 'The GIF could not be downloaded'}), 502
+        if len(data) > 8 * 1024 * 1024:
+            return jsonify({'success': False, 'error': 'That GIF is too large'}), 400
+        month_prefix = datetime.now(CHICAGO_TZ).strftime('%Y-%m')
+        blob_path = f"media/{month_prefix}/{uuid.uuid4().hex}.gif"
+        bucket = gcs_client.bucket(GCS_MEDIA_BUCKET)
+        blob = bucket.blob(blob_path)
+        blob.upload_from_string(data, content_type='image/gif')
+        return jsonify({'success': True,
+                        'url': f"https://storage.googleapis.com/{GCS_MEDIA_BUCKET}/{blob_path}"})
+    except Exception as e:
+        safe_print(f"[MEDIA] GIF import failed: {e}")
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
+
+
 @app.route('/api/media/og-preview')
 def media_og_preview():
     """Fetch a URL and return its Open Graph / meta preview data."""
@@ -1466,7 +2057,7 @@ def media_youtube():
     if not url:
         return jsonify({'success': False, 'error': 'url parameter is required'}), 400
     video_id = _extract_youtube_id(url)
-    if not video_id:
+    if not video_id or not re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
         return jsonify({'success': False, 'error': 'Not a recognizable YouTube URL'}), 400
     try:
         title = ''
@@ -1504,7 +2095,7 @@ def generate_game():
         if not claude_client:
             return jsonify({"success": False, "error": "Claude AI is not available"}), 503
 
-        data = request.json
+        data = json_body()
         game_type = data.get('type', 'word_scramble')
         context = data.get('context', '')
         month = data.get('month', datetime.now(CHICAGO_TZ).strftime('%B'))
@@ -1554,7 +2145,7 @@ def generate_game():
     except Exception as e:
         safe_print(f"[API] Error generating game: {e}")
         traceback.print_exc()
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/save-game-answer', methods=['POST'])
@@ -1563,7 +2154,7 @@ def save_game_answer():
     if not gcs_client:
         return jsonify({'success': False, 'error': 'GCS not available'}), 503
     try:
-        data = request.json
+        data = json_body()
         month = data.get('month', '').lower()
         year = data.get('year', datetime.now(CHICAGO_TZ).year)
         answer = data.get('answer', '')
@@ -1587,7 +2178,7 @@ def save_game_answer():
 
     except Exception as e:
         safe_print(f"[GAME SAVE ERROR] {str(e)}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/get-previous-game', methods=['GET'])
@@ -1735,11 +2326,37 @@ def _build_media_html(media, FONT):
     return ''
 
 
+def _strip_hidden_section_rows(html):
+    """Remove every <tr data-sec=... style="display: none;"> block, matching
+    its own closing </tr> by depth (rows nest tables with their own rows)."""
+    out = []
+    pos = 0
+    pattern = re.compile(r'<tr\b[^>]*data-sec="[^"]*"[^>]*style="display:\s*none;?"[^>]*>', re.I)
+    tag = re.compile(r'<(/?)tr\b[^>]*>', re.I)
+    while True:
+        m = pattern.search(html, pos)
+        if not m:
+            out.append(html[pos:])
+            break
+        out.append(html[pos:m.start()])
+        depth = 1
+        i = m.end()
+        while depth and i < len(html):
+            t = tag.search(html, i)
+            if not t:
+                i = len(html)
+                break
+            depth += -1 if t.group(1) else 1
+            i = t.end()
+        pos = i
+    return ''.join(out)
+
+
 @app.route('/api/render-email', methods=['POST'])
 def render_email():
     """Render the newsletter email template with provided content"""
     try:
-        data = request.json
+        data = json_body()
 
         # Extract content fields from request body
         month = data.get('month', datetime.now(CHICAGO_TZ).strftime('%B'))
@@ -1801,7 +2418,7 @@ def render_email():
             return (parts[0][0] + parts[-1][0]).upper()
 
         # Stable palette for initials circles
-        _AVATAR_COLORS = ['#31D7CA', '#5B6CF7', '#F59E0B', '#EF4444', '#8B5CF6', '#10B981', '#EC4899']
+        _AVATAR_COLORS = ['#31D7CA', '#5B6CF7', '#F59E0B', '#C0447C', '#8B5CF6', '#10B981', '#EC4899']
 
         def _avatar_cell(bday):
             img_url = (bday.get('image_url') or '').strip()
@@ -1835,7 +2452,7 @@ def render_email():
                 meta_bits.append(f'{mon_abbrev} {bday_day}')
             if bday_dept:
                 meta_bits.append(bday_dept)
-            meta = ' &middot; '.join(meta_bits)
+            meta = '  |  '.join(meta_bits)
             return (
                 '<tr>'
                 + _avatar_cell(bday)
@@ -1909,13 +2526,13 @@ def render_email():
                     bits.append(f"{mon_abbrev} {a_day}")
                 if a_dept:
                     bits.append(a_dept)
-                meta = ' &middot; '.join(bits)
+                meta = '  |  '.join(bits)
                 ann_items.append(
                     '<tr>'
                     + _avatar_cell(a)
                     + f'<td valign="middle" style="padding: 10px 0;">'
                     f'<div style="font-family:{FONT}; font-size:15px; font-weight:600; color:#272D3F; text-align:left;">{a_name}</div>'
-                    f'<div style="font-family:{FONT}; font-size:14px; color:#6b7280; text-align:left;">&#127881; {meta}</div>'
+                    f'<div style="font-family:{FONT}; font-size:14px; color:#6b7280; text-align:left;">{meta}</div>'
                     f'</td>'
                     '</tr>'
                 )
@@ -1932,7 +2549,7 @@ def render_email():
                 hire_items.append(
                     f'<tr><td align="center" style="padding: 14px 0; border-bottom: 1px solid #e8f5f5; font-family: {FONT}; text-align: center;">'
                     f'<p style="margin: 0 0 2px 0; font-family: {FONT}; font-size: 17px; font-weight: 700; color: #272D3F;">{h_name}</p>'
-                    f'<p style="margin: 0; font-family: {FONT}; font-size: 14px; color: #31D7CA; font-style: italic;">{h_role}</p>'
+                    f'<p style="margin: 0; font-family: {FONT}; font-size: 14px; color: #018181; font-style: italic;">{h_role}</p>'
                     + (f'<p style="margin: 4px 0 0 0; font-family: {FONT}; font-size: 13px; color: #6b7280;">Fun fact: {h_fact}</p>' if h_fact else '')
                     + '</td></tr>'
                 )
@@ -1983,7 +2600,7 @@ def render_email():
                 f'<p style="margin: 0; font-family: {FONT}; font-size: 20px; font-weight: 800; color: #272D3F;">{sp_name}</p>'
                 f'</td></tr>'
                 f'<tr><td align="center" style="padding-bottom: 16px;">'
-                f'<p style="margin: 0; font-family: {FONT}; font-size: 13px; font-weight: 700; color: #31D7CA; text-transform: uppercase; letter-spacing: 1px;">{sp_title}</p>'
+                f'<p style="margin: 0; font-family: {FONT}; font-size: 13px; font-weight: 700; color: #018181; text-transform: uppercase; letter-spacing: 1px;">{sp_title}</p>'
                 f'</td></tr>'
             )
 
@@ -2110,7 +2727,7 @@ def render_email():
                 if update_from:
                     photos_html += (
                         f'<p style="margin: 10px 0 0 0; font-family: {FONT}; '
-                        f'font-size: 12.5px; color: #9ca3af;">&mdash; {update_from}</p>'
+                        f'font-size: 12.5px; color: #9ca3af;">From {update_from}</p>'
                     )
                 if i == 0:
                     update_1_title = title
@@ -2145,10 +2762,10 @@ def render_email():
             shoutout_items_html += (
                 f'<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" '
                 f'style="border-radius: 10px; overflow: hidden; margin-bottom: 10px;">'
-                f'<tr><td style="border-left: 4px solid #FE8916; padding: 14px 20px; background-color: #fffaf3;" class="card-padding">'
+                f'<tr><td style="border-left: 4px solid #FC883A; padding: 14px 20px; background-color: #fffaf3;" class="card-padding">'
                 f'<p style="margin: 0; font-family: {FONT}; font-size: 15px; line-height: 23px; color: #4b4b4b;">'
-                f'&#128079; {so_text}</p>'
-                + (f'<p style="margin: 6px 0 0 0; font-family: {FONT}; font-size: 12.5px; color: #9ca3af;">&mdash; {so_from}</p>' if so_from else '')
+                f'{so_text}</p>'
+                + (f'<p style="margin: 6px 0 0 0; font-family: {FONT}; font-size: 12.5px; color: #9ca3af;">From {so_from}</p>' if so_from else '')
                 + '</td></tr></table>'
             )
         shoutouts_display = 'table-row' if (shoutouts_enabled and shoutout_items_html) else 'none'
@@ -2158,14 +2775,72 @@ def render_email():
             # ignore display:none, so a hidden row must also be empty.
             shoutouts_section_html = (
                 f'<p style="margin: 0 0 14px 0; font-family: {FONT}; font-size: 20px; font-weight: 800; color: #272D3F;">'
-                f'Shout-outs &#128079;</p>' + shoutout_items_html
+                f'Shout-outs</p>' + shoutout_items_html
             )
 
         # Build special section HTML (frontend sends null if disabled)
         if not special_section:
             special_section = {}
         special_title = esc(special_section.get('title', ''))
-        special_body = esc(special_section.get('body', ''))
+        special_body = esc(special_section.get('body', '')).replace('\n', '<br>')
+
+        def _normalize_image_url(url):
+            """Accept direct image URLs AND Google Drive share links (the
+            builder's image field promises 'any url that leads to a photo').
+            Drive's /file/d/<id>/view and open?id=<id> forms are converted to
+            the direct-view uc?export=view&id=<id> URL; everything else goes
+            through safe_url as-is."""
+            u = (url or '').strip()
+            m = (re.search(r'drive\.google\.com/file/d/([A-Za-z0-9_-]+)', u)
+                 or re.search(r'drive\.google\.com/(?:open|uc)\?[^#]*id=([A-Za-z0-9_-]+)', u))
+            if m:
+                u = f'https://drive.google.com/uc?export=view&id={m.group(1)}'
+            return safe_url(u)
+
+        def _special_image_html(url):
+            src = _normalize_image_url(url)
+            if not src:
+                return ''
+            return (
+                f'<tr><td align="center" style="padding: 14px 0 0 0;">'
+                f'<img src="{src}" width="460" alt="{special_title or "Special section image"}" '
+                f'style="width: 100%; max-width: 460px; height: auto; border-radius: 8px; display: block; margin: 0 auto;" '
+                f'class="mobile-img-full"></td></tr>'
+            )
+
+        # The first section's image, plus EVERY additional special section
+        # (title/body/image), renders through SPECIAL_EXTRA — previously the
+        # image URL field and the second special section were silently dropped.
+        special_sections_payload = data.get('special_sections') or []
+        special_extra_html = ''
+        extra_rows = []
+        first_img = _special_image_html(special_section.get('image_url', ''))
+        if first_img:
+            extra_rows.append(first_img)
+        for extra in special_sections_payload[1:]:
+            if not isinstance(extra, dict):
+                continue
+            ex_title = esc(extra.get('title', ''))
+            ex_body = esc(extra.get('body', '')).replace('\n', '<br>')
+            if not ex_title and not ex_body:
+                continue
+            extra_rows.append(
+                f'<tr><td style="padding: 22px 0 0 0;">'
+                f'<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">'
+                + (f'<tr><td align="center" style="padding-bottom: 8px;">'
+                   f'<h2 style="margin: 0; font-family: {FONT}; font-size: 20px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">{ex_title}</h2>'
+                   f'</td></tr>' if ex_title else '')
+                + (f'<tr><td align="center">'
+                   f'<p style="margin: 0; font-family: {FONT}; font-size: 15px; line-height: 25px; color: #4b4b4b; text-align: center;">{ex_body}</p>'
+                   f'</td></tr>' if ex_body else '')
+                + _special_image_html(extra.get('image_url', ''))
+                + '</table></td></tr>'
+            )
+        if extra_rows:
+            special_extra_html = (
+                '<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">'
+                + ''.join(extra_rows) + '</table>'
+            )
 
         # Build game section HTML
         if not game:
@@ -2173,6 +2848,7 @@ def render_email():
         game_content = sanitize_basic_html(game.get('content', ''))
         game_image_url = safe_url(game.get('image_url', ''))
         game_previous_answer = esc(game.get('previous_answer', ''))
+        game_previous_winner = esc(game.get('previous_winner', ''))
 
         game_section_html = ''
         if game_content or game_image_url:
@@ -2194,7 +2870,7 @@ def render_email():
             game_section_html += (
                 f'<tr><td align="center" style="text-align: center;">'
                 f'<p style="margin: 0; font-family: {FONT}; font-size: 15px; font-weight: 700; color: #018181; text-align: center;">'
-                'Email Dove your answer &mdash; the winner gets 100 BriteCo Bucks!</p>'
+                'Email Dove your answer. The winner gets 100 BriteCo Bucks!</p>'
                 f'</td></tr>'
             )
             if game_previous_answer:
@@ -2204,8 +2880,10 @@ def render_email():
                     f'<tr><td style="padding: 10px 14px; background-color: #f0fdf4; border-radius: 8px; border: 1px solid #86efac; text-align: center;">'
                     f'<p style="margin: 0 0 2px 0; font-family: {FONT}; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #059669; letter-spacing: 1px;">Last Month\'s Answer</p>'
                     f'<p style="margin: 0; font-family: {FONT}; font-size: 15px; color: #272D3F;">{game_previous_answer}</p>'
-                    f'</td></tr></table>'
-                    f'</td></tr>'
+                    + (f'<p style="margin: 6px 0 0 0; font-family: {FONT}; font-size: 14px; color: #272D3F;">'
+                       f'<strong>{game_previous_winner}</strong> won 100 BriteCo Bucks!</p>' if game_previous_winner else '')
+                    + f'</td></tr></table>'
+                    + f'</td></tr>'
                 )
             game_section_html += '</table>'
 
@@ -2226,7 +2904,7 @@ def render_email():
         update_4_display = 'table-row' if (update_4_title or update_4_body) else 'none'
         update_5_display = 'table-row' if (update_5_title or update_5_body) else 'none'
         updates_display = 'table-row' if updates_enabled and updates else 'none'
-        special_display = 'table-row' if (special_title or special_body) else 'none'
+        special_display = 'table-row' if (special_title or special_body or special_extra_html) else 'none'
         game_display = 'table-row' if game_section_html else 'none'
         punchline_display = 'table-row' if joke_punchline else 'none'
 
@@ -2296,6 +2974,7 @@ def render_email():
             'SHOUTOUTS_SECTION': shoutouts_section_html,
             'SPECIAL_TITLE': str(special_title),
             'SPECIAL_BODY': str(special_body),
+            'SPECIAL_EXTRA': special_extra_html,
             'SPECIAL_SECTION_DISPLAY': special_display,
             'GAME_DISPLAY': game_display,
             'GAME_SECTION': game_section_html,
@@ -2305,6 +2984,31 @@ def render_email():
             lambda m: replacements.get(m.group(1), m.group(0)),
             html,
         )
+        # Sections with nothing in them are cut out of the HTML entirely —
+        # some mail clients ignore display:none on table rows and would show
+        # empty headings.
+        html = _strip_hidden_section_rows(html)
+
+        # Per-issue color restyling: swap the template's brand hexes for the
+        # editor's chosen ones. Values are validated as #rrggbb so nothing else
+        # can be injected. Applied across ALL color mentions (case-insensitive
+        # variants included) so header, accents, and highlights follow along.
+        colors = data.get('template_colors') or {}
+
+        def _hex_ok(v):
+            return isinstance(v, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', v or '')
+
+        color_map = {}
+        if _hex_ok(colors.get('header')) and colors['header'].lower() != '#272d3f':
+            color_map['#272d3f'] = colors['header']
+        if _hex_ok(colors.get('accent')) and colors['accent'].lower() != '#018181':
+            color_map['#018181'] = colors['accent']
+            color_map['#008182'] = colors['accent']
+            color_map['#016a6a'] = colors['accent']
+        if _hex_ok(colors.get('highlight')) and colors['highlight'].lower() != '#31d7ca':
+            color_map['#31d7ca'] = colors['highlight']
+        for src, dst in color_map.items():
+            html = re.sub(re.escape(src), dst, html, flags=re.IGNORECASE)
 
         safe_print(f"[API] Email template rendered ({len(html)} chars)")
 
@@ -2324,20 +3028,83 @@ def render_email():
     except Exception as e:
         safe_print(f"[API] Error rendering email: {e}")
         traceback.print_exc()
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
+
+
+def _recent_iso(iso, days):
+    try:
+        from datetime import datetime as _dt2, timedelta as _td
+        return bool(iso) and (_dt2.now(CHICAGO_TZ) - _dt2.fromisoformat(str(iso)[:19]).replace(tzinfo=CHICAGO_TZ)) <= _td(days=days)
+    except Exception:
+        return False
+
+
+def _issue_key(month, year):
+    return (str(month or '').strip().lower() + '-' + str(year or '').strip())[:40]
+
+
+def _notify_issue_release(issue_key=''):
+    """The issue just went out: tell every author whose feed-sourced entry is
+    in THIS issue, exactly once per entry (release_notified guards re-sends).
+    Entries are matched by the issue key stamped when they were picked, so an
+    abandoned draft's picks never get a false 'you're in it'."""
+    if not firestore_client:
+        return
+    try:
+        for coll in _QUEUE_COLLECTIONS.values():
+            for snap in firestore_client.collection(coll).stream():
+                d = snap.to_dict() or {}
+                if (d.get('status') in ('used', 'approved')
+                        and d.get('source') == 'feed'
+                        and d.get('submitted_by')
+                        and not d.get('release_notified')
+                        and ((d.get('issue_key') or '') == issue_key
+                             # picks made before issue stamping existed: count
+                             # them if they were marked within the last 60 days
+                             or (not d.get('issue_key') and _recent_iso(d.get('status_updated_at'), 60)))):
+                    feed_notify(d['submitted_by'], 'in_issue',
+                                'The new BriteSide issue just went out, and '
+                                'your post is in it. Nice work!',
+                                d.get('post_id'))
+                    firestore_client.collection(coll).document(snap.id).set(
+                        {'release_notified': True, 'released_at': _now_iso()},
+                        merge=True)
+    except Exception as e:
+        safe_print(f"[SEND] release notify error (non-fatal): {e}")
 
 
 @app.route('/api/send-newsletter', methods=['POST'])
 def send_newsletter():
     """Send rendered newsletter HTML via SendGrid"""
     try:
-        data = request.json
+        data = json_body()
         recipients = data.get('recipients', [])
         subject = data.get('subject', '')
         html_content = data.get('html', '')
 
         if not recipients:
             return jsonify({"success": False, "error": "At least one recipient is required"}), 400
+        # The newsletter goes to the company, never out of it: company
+        # addresses only, de-duplicated, bounded — an editor account can't
+        # be turned into an open relay.
+        if not isinstance(recipients, list):
+            return jsonify({"success": False, "error": "recipients must be a list"}), 400
+        allowed_domains = [d.strip().lower() for d in (os.environ.get('NEWSLETTER_DOMAINS') or 'brite.co').split(',') if d.strip()]
+        cleaned = []
+        for r in recipients:
+            if not isinstance(r, str):
+                continue
+            r = r.strip().lower()
+            if '@' in r and r.split('@', 1)[1] in allowed_domains and r not in cleaned:
+                cleaned.append(r)
+        rejected = len(recipients) - len(cleaned)
+        if not cleaned:
+            return jsonify({"success": False, "error": "No valid company recipients (" + ', '.join(allowed_domains) + ")"}), 400
+        if len(cleaned) > 500:
+            return jsonify({"success": False, "error": "Too many recipients in one send (500 max)"}), 400
+        recipients = cleaned
+        if rejected:
+            safe_print(f"[API] Send: {rejected} non-company/duplicate recipient(s) dropped")
 
         if not subject:
             return jsonify({"success": False, "error": "Email subject is required"}), 400
@@ -2348,9 +3115,9 @@ def send_newsletter():
         safe_print(f"[API] Sending newsletter to {len(recipients)} recipient(s): {subject}")
 
         if not SENDGRID_AVAILABLE:
-            return jsonify({"success": False, "error": "SendGrid library not installed"}), 500
+            return jsonify({"success": False, "error": "Email sending is not available on this server"}), 503
 
-        sendgrid_api_key = os.environ.get('SENDGRID_API_KEY') or os.environ.get('_SENDGRID_API_KEY')
+        sendgrid_api_key = os.environ.get('SENDGRID_API_KEY')
         from_email = os.environ.get('SENDGRID_FROM_EMAIL') or SENDGRID_CONFIG['from_email']
         from_name = os.environ.get('SENDGRID_FROM_NAME') or SENDGRID_CONFIG['from_name']
 
@@ -2383,6 +3150,12 @@ def send_newsletter():
 
         safe_print(f"[API] Newsletter sent: {sent_count}/{len(recipients)} successful")
 
+        # A real release (the builder's send flow always carries the month;
+        # test sends carry a [TEST] subject and no month) triggers the
+        # authors' "your post is in the issue" notifications.
+        if sent_count > 0 and data.get('month') and not subject.startswith('[TEST]'):
+            _notify_issue_release(_issue_key(data.get('month'), data.get('year')))
+
         return jsonify({
             "success": sent_count > 0,
             "message": f"Newsletter sent to {sent_count} of {len(recipients)} recipient(s)",
@@ -2394,7 +3167,7 @@ def send_newsletter():
     except Exception as e:
         safe_print(f"[API] Error sending newsletter: {e}")
         traceback.print_exc()
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 # ============================================================================
@@ -2405,11 +3178,11 @@ def send_newsletter():
 def send_to_slack():
     """Post a message to Slack via incoming webhook"""
     try:
-        webhook_url = os.environ.get('_SLACK_WEBHOOK_URL', os.environ.get('SLACK_WEBHOOK_URL', ''))
+        webhook_url = os.environ.get('SLACK_WEBHOOK_URL', '')
         if not webhook_url:
-            return jsonify({"success": False, "error": "Slack webhook not configured. Add SLACK_WEBHOOK_URL to your environment."}), 400
+            return jsonify({"success": False, "error": "Slack is not connected yet (SLACK_WEBHOOK_URL)."}), 503
 
-        data = request.json
+        data = json_body()
         message = data.get('message', '').strip()
         if not message:
             return jsonify({"success": False, "error": "Message cannot be empty"}), 400
@@ -2437,7 +3210,7 @@ def send_to_slack():
     except Exception as e:
         safe_print(f"[API] Error sending to Slack: {e}")
         traceback.print_exc()
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 # ============================================================================
@@ -2446,7 +3219,7 @@ def send_to_slack():
 
 def _slack_alert(message):
     """Best-effort Slack alert for the sync circuit breaker. Never raises."""
-    webhook_url = os.environ.get('SLACK_WEBHOOK_URL') or os.environ.get('_SLACK_WEBHOOK_URL')
+    webhook_url = os.environ.get('SLACK_WEBHOOK_URL')
     if not webhook_url:
         return
     try:
@@ -2480,10 +3253,14 @@ def _run_user_sync(triggered_by):
         # Circuit breaker fired: creates/updates/backfills were committed, no
         # deactivations applied. 409 so the scheduler surfaces "needs attention".
         return jsonify({'success': False, 'status': 'action_required', 'error': str(exc)}), 409
+    except ImportError as exc:
+        # BigQuery client libraries are a server dependency, not a code path:
+        # report unavailability, not a crash.
+        return jsonify({'success': False, 'status': 'unavailable', 'error': 'Roster sync is not available on this server'}), 503
     except Exception as exc:
         safe_print(f"[SYNC] Employee sync failed: {exc}")
         traceback.print_exc()
-        return jsonify({'success': False, 'status': 'failed', 'error': str(exc)}), 500
+        return jsonify({'success': False, 'status': 'failed', 'error': 'Roster sync failed; the server log has the details'}), 500
 
 
 @app.route('/api/jobs/sync-users', methods=['POST'])
@@ -2566,7 +3343,8 @@ def _current_email():
 # the feed is a teachable, self-contained module. It never imports app.py;
 # everything it needs is handed over here.
 
-from backend.feed import register_feed
+from backend.feed import register_feed, reflect_assembly_recognition, notify as feed_notify
+from backend import connectors as integrations
 
 register_feed(app, {
     'firestore_client': firestore_client,
@@ -2576,7 +3354,67 @@ register_feed(app, {
     'now': lambda: datetime.now(CHICAGO_TZ),
     'safe_print': safe_print,
     'list_employees': list_employees,
+    'get_employee': get_employee,
+    'editor_emails': lambda: sorted(EDITOR_EMAILS | _extra_editors()),
+    'deliver_external': lambda recipient, prefs, ntype, text: integrations.deliver_notification(
+        recipient, prefs, ntype, text),
+    'rate_ok': _rate_ok,
 })
+
+# Groups (backend/groups.py): department groups derived from the roster,
+# custom groups by request; leaders are platform admins (D4-05).
+from backend import groups as groups_mod
+groups_mod._deps.update({
+    'firestore_client': firestore_client,
+    'get_current_user': get_current_user,
+    'is_editor': is_editor,
+    'list_employees': list_employees,
+    'now_iso': _now_iso,
+    'safe_print': safe_print,
+    'notify': feed_notify,
+    'upsert_employee': upsert_employee,
+    'admin_emails': lambda: sorted(set(EDITOR_EMAILS | _extra_editors()) |
+                                   set(e.get('email', '').lower() for e in list_employees()
+                                       if groups_mod.is_leader(e.get('email', '').lower()))),
+})
+app.register_blueprint(groups_mod.groups_bp)
+import backend.feed as _feed_mod
+_feed_mod._deps['groups'] = groups_mod
+safe_print('[OK] Groups blueprint registered')
+
+# Events, reminders, milestones (backend/events.py)
+from backend import events as events_mod
+events_mod._deps.update({
+    'firestore_client': firestore_client, 'get_current_user': get_current_user, 'now_iso': _now_iso,
+    'safe_print': safe_print, 'groups': groups_mod, 'notify': feed_notify, 'list_employees': list_employees,
+    'calendar_event_sync': integrations.calendar_event_sync,
+})
+app.register_blueprint(events_mod.events_bp)
+_feed_mod._deps['events'] = events_mod
+safe_print('[OK] Events blueprint registered')
+
+# Onboarding posts (backend/onboarding.py): prepared in advance, approved,
+# published on the start date by the seeder.
+from backend import onboarding as onboarding_mod
+
+
+def _add_employee_from_onboarding(d):
+    doc = {'name': d.get('name', ''), 'email': d.get('email', ''), 'birthday_month': 0, 'birthday_day': 0,
+           'department': d.get('department', ''), 'title': d.get('title', ''), 'agency': '', 'location': '',
+           'photo_url': d.get('photo_url', ''), 'active': True, 'source': 'onboarding',
+           'anniversary_month': d.get('anniversary_month'), 'anniversary_day': d.get('anniversary_day'), 'anniversary_year': d.get('anniversary_year')}
+    return upsert_employee(doc['email'], doc)
+
+
+onboarding_mod._deps.update({
+    'firestore_client': firestore_client, 'get_current_user': get_current_user, 'now_iso': _now_iso,
+    'safe_print': safe_print, 'groups': groups_mod, 'notify': feed_notify, 'get_employee': get_employee,
+    'add_employee': _add_employee_from_onboarding, 'admin_emails': groups_mod._deps['admin_emails'],
+    'create_welcome_post': _feed_mod.create_welcome_post,
+})
+app.register_blueprint(onboarding_mod.onboarding_bp)
+_feed_mod._deps['onboarding'] = onboarding_mod
+safe_print('[OK] Onboarding blueprint registered')
 
 
 def _add_submission(collection, doc):
@@ -2620,7 +3458,84 @@ def me_profile():
         'anniversary_month': _as_bday_int(emp.get('anniversary_month')),
         'anniversary_day': _as_bday_int(emp.get('anniversary_day')),
         'photo_url': emp.get('photo_url', ''),
+        'notification_prefs': emp.get('notification_prefs', {}),
+        'location': emp.get('location', ''),
+        'agency': emp.get('agency', ''),
+        'work_phone': emp.get('work_phone', ''),
+        'linkedin_url': emp.get('linkedin_url', ''),
     })
+
+
+@app.route('/api/me/profile', methods=['POST'])
+def update_my_profile():
+    """Self-service profile editing: any signed-in user updates their OWN
+    roster record — photo, title, department, birthday. Keeps the directory
+    current and fixes birthday gaps at the source without an editor chasing.
+    Never touches `active`, email, or anniversary (those stay editor/sync
+    territory), and a self-set photo is marked photo_cached so the BigQuery
+    sync won't overwrite it."""
+    user = get_current_user() or {}
+    email = (user.get('email') or '').strip().lower()
+    if not email:
+        return jsonify({'success': False, 'error': 'Not signed in'}), 401
+    if not firestore_client:
+        return jsonify({'success': False, 'error': 'Directory is temporarily unavailable'}), 503
+    try:
+        emp = get_employee(email)
+        if not emp:
+            # Not in the roster yet (e.g. brand-new hire before the sync ran):
+            # create a minimal self-record.
+            emp = {'name': user.get('name') or email.split('@')[0], 'email': email, 'active': True}
+
+        data = json_body()
+        if 'title' in data:
+            emp['title'] = (data.get('title') if isinstance(data.get('title'), str) else '').strip()[:120]
+        if 'department' in data:
+            emp['department'] = (data.get('department') if isinstance(data.get('department'), str) else '').strip()[:120]
+        if 'employment_type' in data:
+            et = (data.get('employment_type') or '').strip().lower()
+            if et in ('', 'remote', 'hybrid', 'on-site', 'contract'):
+                emp['employment_type'] = et
+        if 'birthday_month' in data:
+            bm = _as_bday_int(data.get('birthday_month'))
+            if bm > 12:
+                return jsonify({'success': False, 'error': 'Birthday month must be 1-12'}), 400
+            emp['birthday_month'] = bm
+        if 'birthday_day' in data:
+            bd = _as_bday_int(data.get('birthday_day'))
+            if bd > 31:
+                return jsonify({'success': False, 'error': 'Birthday day must be 1-31'}), 400
+            emp['birthday_day'] = bd
+        if 'photo_url' in data:
+            photo = safe_url(data.get('photo_url') or '')
+            emp['photo_url'] = photo
+            emp['photo_cached'] = True  # self-chosen photo beats the sync's thumbnail
+        if 'cover_url' in data:
+            emp['cover_url'] = safe_url(data.get('cover_url') or '')
+        if 'location' in data:
+            emp['location'] = (data.get('location') or '').strip()[:120]
+        if 'work_phone' in data:
+            emp['work_phone'] = _clean_phone(data.get('work_phone'))
+        if 'linkedin_url' in data:
+            emp['linkedin_url'] = _clean_linkedin(data.get('linkedin_url'))
+        if 'agency' in data:
+            emp['agency'] = (data.get('agency') or '').strip()[:120]
+        if 'notification_prefs' in data and isinstance(data.get('notification_prefs'), dict):
+            allowed = {'comments', 'replies', 'stand_queued', 'queued',
+                       'channel_slack', 'channel_email', 'channel_push'}
+            merged = dict(emp.get('notification_prefs') or {})
+            merged.update({k: _as_bool(v) for k, v in data['notification_prefs'].items() if k in allowed})
+            emp['notification_prefs'] = merged
+        # hide_birthday is retired (D6-21: birthdays always celebrate); the
+        # write path is gone so no client can quietly re-enable it. The read
+        # guards downstream stay as harmless belt-and-braces for old records.
+        if not upsert_employee(email, emp):
+            return jsonify({'success': False, 'error': 'Database write failed'}), 500
+        safe_print(f"[API] Self-profile update by {email}")
+        return jsonify({'success': True, 'profile': emp})
+    except Exception as e:
+        safe_print(f"[API] Self-profile update error: {e}")
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/submit/spotlight', methods=['POST'])
@@ -2633,7 +3548,7 @@ def submit_spotlight():
     if not email:
         return jsonify({'success': False, 'error': 'Not signed in'}), 401
     user = get_current_user() or {}
-    doc = _pick(request.json, SPOTLIGHT_FIELDS)
+    doc = _pick(json_body(), SPOTLIGHT_FIELDS)
     doc['email'] = email
     doc.setdefault('name', user.get('name') or email.split('@')[0])
     doc['submitted_by'] = email
@@ -2647,8 +3562,8 @@ def submit_spotlight():
         # If they gave a birthday and we don't have one on file, fill it in the
         # roster (OUR Firestore DB — never BigQuery). Non-destructive: an existing
         # birthday is never overwritten, and the sync won't clobber it either.
-        bmonth = _as_bday_int((request.json or {}).get('birthday_month'))
-        bday = _as_bday_int((request.json or {}).get('birthday_day'))
+        bmonth = _as_bday_int(json_body().get('birthday_month'))
+        bday = _as_bday_int(json_body().get('birthday_day'))
         if bmonth and bday:
             rec = get_employee(email)
             if rec and not _as_bday_int(rec.get('birthday_month')):
@@ -2660,7 +3575,7 @@ def submit_spotlight():
         return jsonify({'success': True, 'id': email})
     except Exception as e:
         safe_print(f"[SUBMIT] Spotlight error: {e}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 def _submit_queue(collection, fields):
@@ -2669,7 +3584,7 @@ def _submit_queue(collection, fields):
         return jsonify({'success': False, 'error': 'Not signed in'}), 401
     if not firestore_client:
         return jsonify({'success': False, 'error': 'Firestore not available'}), 503
-    doc = _pick(request.json, fields)
+    doc = _pick(json_body(), fields)
     doc['submitted_by'] = email
     doc['submitter_name'] = (get_current_user() or {}).get('name', '')
     doc['status'] = 'new'
@@ -2679,7 +3594,7 @@ def _submit_queue(collection, fields):
         return jsonify({'success': True, 'id': new_id})
     except Exception as e:
         safe_print(f"[SUBMIT] {collection} error: {e}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 @app.route('/api/submit/update', methods=['POST'])
@@ -2722,7 +3637,7 @@ def my_submissions():
         return jsonify({'success': True, 'submissions': result})
     except Exception as e:
         safe_print(f"[SUBMIT] my_submissions error: {e}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 # ---- Editor curation endpoints (editor-only via the gate) -------------------
@@ -2762,16 +3677,368 @@ def set_submission_status(sub_type, sub_id):
         return jsonify({'success': False, 'error': 'Unknown submission type'}), 404
     if not firestore_client:
         return jsonify({'success': False, 'error': 'Firestore not available'}), 503
-    status = ((request.json or {}).get('status') or '').strip()
-    if status not in ('new', 'used', 'approved', 'archived'):
+    status = (json_body().get('status') or '').strip()
+    if status not in ('new', 'used', 'approved', 'archived', 'deferred'):
         return jsonify({'success': False, 'error': 'Invalid status'}), 400
     try:
-        firestore_client.collection(collection).document(sub_id).set(
-            {'status': status, 'status_updated_at': _now_iso()}, merge=True)
+        doc_ref = firestore_client.collection(collection).document(sub_id)
+        prev = doc_ref.get().to_dict() or {}
+        patch = {'status': status, 'status_updated_at': _now_iso()}
+        # The issue this pick belongs to, so release notifications go only to
+        # the entries of the issue that actually went out.
+        issue_key = (json_body().get('issue') or '').strip().lower()[:40]
+        if status in ('used', 'approved') and issue_key:
+            patch['issue_key'] = issue_key
+        # The curator's choice to carry the post's poll into the issue (D4-29).
+        if 'poll_included' in json_body():
+            patch['poll_included'] = bool(json_body().get('poll_included'))
+        doc_ref.set(patch, merge=True)
+
+        # Deferred: held for a following issue — the author hears it, the
+        # entry stays in the queue (it reads as open in the builder).
+        if (status == 'deferred' and prev.get('source') == 'feed'
+                and prev.get('status') != 'deferred' and prev.get('submitted_by')):
+            reason = (json_body().get('reason') or '').strip()[:300]
+            text = 'Your post is being held for a following issue of the newsletter.'
+            if reason:
+                text += ' Reason: ' + reason
+            feed_notify(prev['submitted_by'], 'not_included', text, prev.get('post_id'))
+
+        # Picked-for-the-issue is a soft heads-up; the real "you're in it"
+        # notification fires when the issue actually goes out (see
+        # _notify_issue_release), per Dove's D2-19 timing.
+        if (status in ('used', 'approved')
+                and prev.get('source') == 'feed'
+                and prev.get('status') not in ('used', 'approved')
+                and prev.get('submitted_by')):
+            feed_notify(prev['submitted_by'], 'queued',
+                        'An editor picked your post for the next issue draft. '
+                        'You will hear again the moment the issue goes out.',
+                        prev.get('post_id'))
+        # Not-included is never silent either: archiving a feed-sourced item
+        # tells the author, with the editor's reason when one is given.
+        if (status == 'archived'
+                and prev.get('source') == 'feed'
+                and prev.get('status') != 'archived'
+                and prev.get('submitted_by')):
+            reason = (json_body().get('reason') or '').strip()[:300]
+            text = 'Your post was not included in this issue of the newsletter.'
+            if reason:
+                text += ' Reason: ' + reason
+            text += ' It stays on the feed, and it can still be picked for a future issue.'
+            feed_notify(prev['submitted_by'], 'not_included', text, prev.get('post_id'))
         return jsonify({'success': True})
     except Exception as e:
         safe_print(f"[SUBMIT] set status error: {e}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
+
+
+# ============================================================================
+# INTEGRATIONS (pre-wired connectors; each activates when its key exists)
+# ============================================================================
+
+INTEGRATIONS = [
+    {'key': 'google_calendar', 'name': 'Google Calendar',
+     'what': 'A dedicated BriteSide calendar for birthdays and work anniversaries, including third-party staff that Rippling misses.',
+     'env': ['GOOGLE_SERVICE_ACCOUNT_JSON']},
+    {'key': 'google_drive', 'name': 'Google Drive',
+     'what': 'Attach Drive files to posts, and give admins organized storage for post media and entries.',
+     'env': ['GOOGLE_SERVICE_ACCOUNT_JSON']},
+    {'key': 'slack', 'name': 'Slack',
+     'what': 'Notifications and channel announcements, including new-issue posts.',
+     'env': ['SLACK_BOT_TOKEN']},
+    {'key': 'assembly', 'name': 'Assembly (BriteRewards)',
+     'what': 'Shout-outs reflect on the feed with their BriteCo Bucks; interacting redirects to Assembly. Moves in-house when BriteRewards ships.',
+     'env': ['ASSEMBLY_API_KEY']},
+    {'key': 'clickup', 'name': 'ClickUp',
+     'what': 'Attach ClickUp tasks to posts for project context.',
+     'env': ['CLICKUP_API_KEY']},
+    {'key': 'tenor', 'name': 'GIFs and stickers (Tenor)',
+     'what': 'Unlimited, always-fresh GIF and sticker search in the composer.',
+     'env': ['TENOR_API_KEY']},
+]
+
+
+@app.route('/api/integrations', methods=['GET'])
+def integrations_status():
+    """The integrations panel: everything pre-built and waiting. An
+    integration turns on the moment its credential lands in the environment,
+    so Dylanne only adds a key, never wires code. Visible to every signed-in
+    user (transparency, and the request path lives here); the env-var names
+    only go to editors. Email is not listed (work Gmail is a given) but its
+    delivery channel is reported for the Settings toggles."""
+    user = get_current_user()
+    if not user:
+        return jsonify({'success': False, 'error': 'Not signed in'}), 401
+    editor = is_editor(user)
+    out = []
+    for item in INTEGRATIONS:
+        ready = all(os.environ.get(v) for v in item['env'])
+        row = {'key': item['key'], 'name': item['name'], 'what': item['what'],
+               'active': ready}
+        if editor:
+            row['needs'] = item['env']
+        out.append(row)
+    channels = integrations.channels_live()
+    return jsonify({'success': True, 'integrations': out, 'channels': channels,
+                    'is_editor': editor})
+
+
+@app.route('/api/integrations/assembly/sync', methods=['POST'])
+def integrations_assembly_sync():
+    """Editor: pull recent Assembly recognitions and reflect each one on the
+    feed as a shout-out carrying its BriteCo Bucks and Assembly link."""
+    if not is_editor(get_current_user()):
+        return jsonify({'success': False, 'error': 'Editor access required'}), 403
+    res = integrations.assembly_fetch_recognitions()
+    if not res.get('ok'):
+        return jsonify({'success': False, 'error': res.get('error')}), 503
+    created = 0
+    for rec in res['recognitions']:
+        try:
+            if reflect_assembly_recognition(rec):
+                created += 1
+        except Exception as e:
+            safe_print(f"[INTEG] assembly reflect failed: {e}")
+    return jsonify({'success': True, 'fetched': len(res['recognitions']), 'created': created})
+
+
+@app.route('/api/integrations/assembly/give', methods=['POST'])
+def integrations_assembly_give():
+    """Signed-in user: give a teammate BriteCo Bucks through Assembly from
+    inside BriteSide (the Reward button). Assembly enforces balances."""
+    user = get_current_user()
+    if not user:
+        return jsonify({'success': False, 'error': 'Not signed in'}), 401
+    # The shared Assembly key is an ADMIN key: only editors spend through it,
+    # only to active roster members, capped and rate-limited.
+    if not is_editor(user):
+        return jsonify({'success': False, 'error': 'Only editors can send Bucks from here; use Assembly directly'}), 403
+    data = json_body()
+    to = (data.get('email') or '').strip().lower()
+    if not to or to == (user.get('email') or '').lower():
+        return jsonify({'success': False, 'error': 'Pick a teammate to reward'}), 400
+    target = get_employee(to)
+    if not target or target.get('active') is False:
+        return jsonify({'success': False, 'error': 'That person is not on the active roster'}), 400
+    try:
+        pts = int(data.get('points'))
+    except (TypeError, ValueError):
+        return jsonify({'success': False, 'error': 'Points must be a number'}), 400
+    if not (1 <= pts <= 500):
+        return jsonify({'success': False, 'error': 'Points must be 1-500 per reward'}), 400
+    if not _rate_ok('assembly_give:' + (user.get('email') or ''), 10, 3600):
+        return jsonify({'success': False, 'error': 'Reward limit reached for this hour'}), 429
+    res = integrations.assembly_give_points(to, pts,
+                                            (data.get('message') or '') + ' (via BriteSide from ' + (user.get('name') or user.get('email') or '') + ')')
+    if not res.get('ok'):
+        return jsonify({'success': False, 'error': res.get('error')}), 503
+    return jsonify({'success': True, 'email': res.get('email')})
+
+
+@app.route('/api/integrations/calendar/sync', methods=['POST'])
+def integrations_calendar_sync():
+    """Editor: push every birthday and work anniversary to the BriteSide
+    Google Calendar as yearly all-day events (third-party staff included, since
+    the roster is the source, not Rippling)."""
+    if not is_editor(get_current_user()):
+        return jsonify({'success': False, 'error': 'Editor access required'}), 403
+    res = integrations.calendar_sync(list_employees(), datetime.now(CHICAGO_TZ).year)
+    if not res.get('ok'):
+        return jsonify({'success': False, 'error': res.get('error')}), 503
+    return jsonify({'success': True, 'created': res['created'], 'updated': res['updated']})
+
+
+@app.route('/api/integrations/clickup/task', methods=['GET'])
+def integrations_clickup_task():
+    """Any signed-in user: preview a ClickUp task for attaching to a post."""
+    res = integrations.clickup_task(request.args.get('id') or '')
+    if not res.get('ok'):
+        return jsonify({'success': False, 'error': res.get('error')}), 503
+    return jsonify({'success': True, 'task': res['task']})
+
+
+@app.route('/api/integrations/drive/files', methods=['GET'])
+def integrations_drive_files():
+    """Any signed-in user: search Drive for a file to attach."""
+    res = integrations.drive_search((request.args.get('q') or '').strip()[:80])
+    if not res.get('ok'):
+        return jsonify({'success': False, 'error': res.get('error')}), 503
+    return jsonify({'success': True, 'files': res['files']})
+
+
+# Topic -> owners: the team that should act on a suggestion, beyond the
+# editors who always see it. Configured per topic with SUGGESTION_ROUTES as
+# JSON in the environment, e.g. {"Office and events": ["ops@brite.co"]}.
+# ============================================================================
+# SUGGESTION BOX (anonymous to peers, visible to admins)
+# ============================================================================
+
+def _suggestion_route_owners(topic):
+    try:
+        routes = json.loads(os.environ.get('SUGGESTION_ROUTES') or '{}')
+        owners = routes.get(topic) or []
+        return [str(o).strip().lower() for o in owners if str(o).strip()]
+    except Exception:
+        return []
+
+
+SUGGESTIONS_COLLECTION = 'suggestions' 
+SUGGESTION_TOPICS = ('Office and events', 'Food and celebrations', 'Workplace fixes',
+                     'BriteSide integration request', 'Something else')
+
+
+@app.route('/api/suggestions', methods=['POST'])
+def add_suggestion():
+    """The anonymous box: ideas and office suggestions, anonymous to peers but
+    recorded with the author for admins (Dove's rule). Separate from the
+    app-feedback widget, which is for bugs and app requests."""
+    email = _current_email()
+    if not email:
+        return jsonify({'success': False, 'error': 'Not signed in'}), 401
+    if not firestore_client:
+        return jsonify({'success': False, 'error': 'Not available right now'}), 503
+    data = json_body()
+    topic = data.get('topic') if isinstance(data.get('topic'), str) else ''
+    topic = topic.strip()
+    body = data.get('body') if isinstance(data.get('body'), str) else ''
+    body = body.strip()[:2000]
+    if topic not in SUGGESTION_TOPICS:
+        return jsonify({'success': False, 'error': 'Pick a topic'}), 400
+    if len(body) < 5:
+        return jsonify({'success': False, 'error': 'Write a little more detail first'}), 400
+    firestore_client.collection(SUGGESTIONS_COLLECTION).add({
+        'topic': topic,
+        'body': body,
+        'author_email': email,   # admins see this; peers never do
+        'status': 'new',
+        'created_at': _now_iso(),
+    })
+    # Every editor hears about a new suggestion right away (authors stay
+    # anonymous to peers, but the box only works if admins actually see it).
+    try:
+        excerpt = body[:80] + ('...' if len(body) > 80 else '')
+        recipients = set(EDITOR_EMAILS | _extra_editors())
+        recipients |= set(_suggestion_route_owners(topic))
+        for ed in sorted(recipients):
+            if ed != email:
+                feed_notify(ed, 'suggestion',
+                            'New suggestion in the box (' + topic + '): ' + excerpt)
+    except Exception as exc:
+        safe_print(f"[SUGGEST] editor notify failed: {exc}")
+    return jsonify({'success': True})
+
+
+@app.route('/api/suggestions', methods=['GET'])
+def list_suggestions():
+    """Editors read the box (with authors); non-editors see only their own."""
+    email = _current_email()
+    if not email:
+        return jsonify({'success': False, 'error': 'Not signed in'}), 401
+    if not firestore_client:
+        return jsonify({'success': False, 'error': 'Not available right now'}), 503
+    editor = is_editor(get_current_user())
+    out = []
+    for snap in firestore_client.collection(SUGGESTIONS_COLLECTION).stream():
+        d = snap.to_dict() or {}
+        d['id'] = snap.id
+        d['status'] = d.get('status') or 'new'
+        d['mine'] = d.get('author_email') == email
+        if not editor:
+            # Anonymous to peers: everyone sees every idea and its status,
+            # nobody but admins sees who wrote it.
+            d.pop('author_email', None)
+        out.append(d)
+    out.sort(key=lambda x: x.get('created_at', ''), reverse=True)
+    return jsonify({'success': True, 'suggestions': out, 'topics': list(SUGGESTION_TOPICS),
+                    'is_editor': editor})
+
+
+SUGGESTION_STATUSES = ('new', 'noted', 'in_progress', 'done', 'declined')
+
+
+@app.route('/api/suggestions/<sid>/status', methods=['POST'])
+def set_suggestion_status(sid):
+    """Editor: move an idea along (new / noted / in progress / done /
+    declined). Authors see the status on their own entries."""
+    if not is_editor(get_current_user()):
+        return jsonify({'success': False, 'error': 'Editor access required'}), 403
+    if not firestore_client:
+        return jsonify({'success': False, 'error': 'Not available right now'}), 503
+    status = (json_body().get('status') or '').strip()
+    if status not in SUGGESTION_STATUSES:
+        return jsonify({'success': False, 'error': 'Invalid status'}), 400
+    ref = firestore_client.collection(SUGGESTIONS_COLLECTION).document(sid)
+    snap = ref.get()
+    if not snap.exists:
+        return jsonify({'success': False, 'error': 'Not found'}), 404
+    ref.set({'status': status, 'status_updated_at': _now_iso()}, merge=True)
+    d = snap.to_dict() or {}
+    try:
+        if d.get('author_email'):
+            label = {'noted': 'was noted by the team', 'in_progress': 'is being worked on',
+                     'done': 'is done', 'declined': 'will not move forward this time'}.get(status)
+            if label:
+                feed_notify(d['author_email'], 'suggestion', 'Your suggestion "' + (d.get('body') or '')[:60] + '" ' + label + '.')
+    except Exception as exc:
+        safe_print(f"[SUGGEST] status notify failed: {exc}")
+    return jsonify({'success': True, 'status': status})
+
+
+@app.route('/api/suggestions/<sid>/thread', methods=['POST'])
+def open_suggestion_thread(sid):
+    """Editor: open a discussion thread on a suggestion with chosen people
+    (D10-16). The thread is a normal group conversation (so members can be
+    added later through the chat's own member list); the opening message
+    quotes the idea without naming its author."""
+    user = get_current_user()
+    email = _current_email()
+    if not is_editor(user):
+        return jsonify({'success': False, 'error': 'Editor access required'}), 403
+    if not firestore_client:
+        return jsonify({'success': False, 'error': 'Not available right now'}), 503
+    snap = firestore_client.collection(SUGGESTIONS_COLLECTION).document(sid).get()
+    if not snap.exists:
+        return jsonify({'success': False, 'error': 'That suggestion no longer exists'}), 404
+    sug = snap.to_dict() or {}
+    data = json_body()
+    members = data.get('members') if isinstance(data.get('members'), list) else []
+    members = sorted({str(m).strip().lower() for m in members if str(m).strip()} | {email})
+    roster = {(e.get('email') or '').lower() for e in list_employees()}
+    bad = [m for m in members if m not in roster]
+    if bad:
+        return jsonify({'success': False, 'error': bad[0] + ' is not on the directory'}), 400
+    if len(members) < 2:
+        return jsonify({'success': False, 'error': 'Pick at least one person to discuss with'}), 400
+    tid = 'sugg__' + sid
+    ref = firestore_client.collection('chats').document(tid)
+    created = not ref.get().exists
+    if created:
+        opener = ('The suggestion box brought in this idea (' + (sug.get('topic') or 'Something else')
+                  + '): "' + (sug.get('body') or '') + '". What should we do with it?')
+        ref.set({'kind': 'group', 'name': 'Suggestion: ' + (sug.get('topic') or 'idea'),
+                 'participants': members, 'topics': ['General'],
+                 'created_by': email, 'owner': email, 'created_at': _now_iso(),
+                 'updated_at': _now_iso(), 'last_body': opener[:80], 'last_from': email})
+        firestore_client.collection('chats/' + tid + '/messages').add({
+            'from': email,
+            'from_name': (user or {}).get('name') or email,
+            'body': opener,
+            'topic': '',
+            'created_at': _now_iso(),
+        })
+        firestore_client.collection(SUGGESTIONS_COLLECTION).document(sid).set({'thread': tid}, merge=True)
+        for m in members:
+            if m != email:
+                feed_notify(m, 'message',
+                            ((user or {}).get('name') or email) + ' opened a discussion on a suggestion with you.',
+                            thread=tid)
+    else:
+        # Reopening: fold any newly picked people into the conversation.
+        t = ref.get().to_dict() or {}
+        parts = sorted(set([x for x in (t.get('participants') or []) if isinstance(x, str)] + members))
+        ref.set({'participants': parts}, merge=True)
+    return jsonify({'success': True, 'thread': tid, 'created': created})
 
 
 # ============================================================================
@@ -2784,7 +4051,7 @@ def save_draft():
     if not gcs_client:
         return jsonify({'success': False, 'error': 'GCS not available'}), 503
     try:
-        data = request.json or {}
+        data = json_body()
         month = (data.get('month') or 'unknown').lower()
         year = data.get('year', datetime.now(CHICAGO_TZ).year)
         saved_by = (data.get('savedBy') or 'unknown').split('@')[0].replace('.', '-')
@@ -2808,7 +4075,177 @@ def save_draft():
 
     except Exception as e:
         safe_print(f"[DRAFT SAVE ERROR] {str(e)}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
+
+
+@app.route('/api/list-drafts', methods=['GET'])
+def list_drafts():
+    """List all saved drafts from GCS"""
+    if not gcs_client:
+        return jsonify({'success': True, 'drafts': []})
+    try:
+        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
+        blobs = bucket.list_blobs(prefix='drafts/')
+        drafts = []
+        for blob in blobs:
+            if not blob.name.endswith('.json'):
+                continue
+            try:
+                data = json.loads(blob.download_as_text())
+            except Exception as blob_err:
+                # One corrupt/partial object must not blank the whole list.
+                safe_print(f"[DRAFT LIST] Skipping unreadable {blob.name}: {blob_err}")
+                continue
+            drafts.append({
+                'month': data.get('month'),
+                'year': data.get('year'),
+                'currentStep': data.get('currentStep'),
+                'lastSavedBy': data.get('lastSavedBy'),
+                'lastSavedAt': data.get('lastSavedAt'),
+                'filename': blob.name,
+            })
+        drafts.sort(key=lambda d: d.get('lastSavedAt', ''), reverse=True)
+        return jsonify({'success': True, 'drafts': drafts})
+    except Exception as e:
+        safe_print(f"[DRAFT LIST ERROR] {str(e)}")
+        return jsonify({'success': True, 'drafts': []})
+
+
+@app.route('/api/load-draft', methods=['GET'])
+def load_draft():
+    """Load a specific draft from GCS"""
+    if not gcs_client:
+        return jsonify({'success': False, 'error': 'GCS not available'}), 503
+    try:
+        filename = _validate_gcs_key(request.args.get('file'), ('drafts/',))
+        if not filename:
+            return jsonify({'success': False, 'error': 'Invalid draft file'}), 400
+        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
+        blob = bucket.blob(filename)
+        if not blob.exists():
+            return jsonify({'success': False, 'error': 'Draft not found'}), 404
+        data = json.loads(blob.download_as_text())
+        return jsonify({'success': True, 'draft': data})
+    except Exception as e:
+        safe_print(f"[DRAFT LOAD ERROR] {str(e)}")
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
+
+
+@app.route('/api/delete-draft', methods=['DELETE'])
+def delete_draft():
+    """Delete a draft from GCS"""
+    if not gcs_client:
+        return jsonify({'success': False, 'error': 'GCS not available'}), 503
+    try:
+        filename = _validate_gcs_key(json_body().get('file'), ('drafts/',))
+        if not filename:
+            return jsonify({'success': False, 'error': 'Invalid draft file'}), 400
+        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
+        blob = bucket.blob(filename)
+        if blob.exists():
+            blob.delete()
+        safe_print(f"[DRAFT] Deleted {filename}")
+        return jsonify({'success': True})
+    except Exception as e:
+        safe_print(f"[DRAFT DELETE ERROR] {str(e)}")
+        return jsonify({'success': False, 'error': 'Delete failed'}), 500
+
+
+@app.route('/api/publish-draft', methods=['POST'])
+def publish_draft():
+    """Move draft to published in GCS"""
+    if not gcs_client:
+        return jsonify({'success': False, 'error': 'GCS not available'}), 503
+    try:
+        filename = _validate_gcs_key(json_body().get('file'), ('drafts/',))
+        if not filename:
+            return jsonify({'success': False, 'error': 'Invalid draft file'}), 400
+        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
+        source_blob = bucket.blob(filename)
+        if not source_blob.exists():
+            return jsonify({'success': False, 'error': 'Draft not found'}), 404
+        # filename is guaranteed to start with 'drafts/' here, so published_name
+        # is always distinct — no risk of copying an object onto itself and then
+        # deleting it (which previously destroyed non-drafts files).
+        published_name = 'published/' + filename[len('drafts/'):]
+        bucket.copy_blob(source_blob, bucket, published_name)
+        source_blob.delete()
+        safe_print(f"[DRAFT] Published {filename} -> {published_name}")
+        return jsonify({'success': True, 'file': published_name})
+    except Exception as e:
+        safe_print(f"[DRAFT PUBLISH ERROR] {str(e)}")
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
+
+
+@app.route('/api/list-published', methods=['GET'])
+def list_published():
+    """List all published newsletters from GCS"""
+    if not gcs_client:
+        return jsonify({'success': True, 'newsletters': []})
+    try:
+        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
+        blobs = list(bucket.list_blobs(prefix='published/'))
+        newsletters = []
+        for blob in blobs:
+            if not blob.name.endswith('.json'):
+                continue
+            try:
+                data = json.loads(blob.download_as_text())
+            except Exception as blob_err:
+                safe_print(f"[PUBLISHED LIST] Skipping unreadable {blob.name}: {blob_err}")
+                continue
+            newsletters.append({
+                'filename': blob.name,
+                'month': data.get('month'),
+                'year': data.get('year'),
+                'lastSavedBy': data.get('lastSavedBy'),
+                'lastSavedAt': data.get('lastSavedAt'),
+            })
+        newsletters.sort(key=lambda d: d.get('lastSavedAt', ''), reverse=True)
+        return jsonify({'success': True, 'newsletters': newsletters})
+    except Exception as e:
+        safe_print(f"[PUBLISHED LIST ERROR] {str(e)}")
+        return jsonify({'success': True, 'newsletters': []})
+
+
+@app.route('/api/load-published', methods=['GET'])
+def load_published():
+    """Load a specific published newsletter from GCS"""
+    if not gcs_client:
+        return jsonify({'success': False, 'error': 'GCS not available'}), 503
+    try:
+        filename = _validate_gcs_key(request.args.get('file'), ('published/',))
+        if not filename:
+            return jsonify({'success': False, 'error': 'Invalid file'}), 400
+        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
+        blob = bucket.blob(filename)
+        if not blob.exists():
+            return jsonify({'success': False, 'error': 'Not found'}), 404
+        data = json.loads(blob.download_as_text())
+        return jsonify({'success': True, 'draft': data})
+    except Exception as e:
+        safe_print(f"[PUBLISHED LOAD ERROR] {str(e)}")
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
+
+
+@app.route('/api/delete-published', methods=['DELETE'])
+def delete_published():
+    """Delete a published newsletter from GCS"""
+    if not gcs_client:
+        return jsonify({'success': False, 'error': 'GCS not available'}), 503
+    try:
+        filename = _validate_gcs_key(json_body().get('file'), ('published/',))
+        if not filename:
+            return jsonify({'success': False, 'error': 'Invalid file'}), 400
+        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
+        blob = bucket.blob(filename)
+        if blob.exists():
+            blob.delete()
+        return jsonify({'success': True})
+    except Exception as e:
+        safe_print(f"[PUBLISHED DELETE ERROR] {str(e)}")
+        return jsonify({'success': False, 'error': 'Delete failed'}), 500
+
 
 
 # ---------------------------------------------------------------------------
@@ -2848,7 +4285,7 @@ def auto_build_newsletter():
     actually keeps it."""
     if not gcs_client:
         return jsonify({'success': False, 'error': 'GCS not available'}), 503
-    data = request.json or {}
+    data = json_body()
     month_name = (data.get('month') or '').strip()
     month_num = data.get('month_num')
     year = data.get('year') or datetime.now(CHICAGO_TZ).year
@@ -2876,13 +4313,14 @@ def auto_build_newsletter():
             }
             for emp in employees
             if _as_bday_int(emp.get('birthday_month')) == month_num and emp.get('active', True)
+            and not emp.get('hide_birthday')
         ], key=lambda x: x['birthday_day'])
 
         anniversaries = []
         for emp in employees:
             if _as_bday_int(emp.get('anniversary_month')) != month_num or not emp.get('active', True):
                 continue
-            yr = _as_bday_int(emp.get('anniversary_year'))
+            yr = as_int(emp.get('anniversary_year'), lo=1900, hi=2100)
             anniversaries.append({
                 'name': emp.get('name', ''),
                 'email': emp.get('email', ''),
@@ -3023,7 +4461,7 @@ def auto_build_newsletter():
                                'image_url': '', 'placement': 'after-updates'},
             'specialSections': [],
             'media': {},
-            'subject': f"The BriteSide · {month_name} {current_year}",
+            'subject': f"The BriteSide - {month_name} {current_year}",
             'savedBy': saved_by,
             'lastSavedBy': saved_by,
             'lastSavedAt': datetime.now(CHICAGO_TZ).isoformat(),
@@ -3051,176 +4489,7 @@ def auto_build_newsletter():
         })
     except Exception as e:
         safe_print(f"[AUTO-BUILD ERROR] {e}")
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-
-@app.route('/api/list-drafts', methods=['GET'])
-def list_drafts():
-    """List all saved drafts from GCS"""
-    if not gcs_client:
-        return jsonify({'success': True, 'drafts': []})
-    try:
-        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
-        blobs = bucket.list_blobs(prefix='drafts/')
-        drafts = []
-        for blob in blobs:
-            if not blob.name.endswith('.json'):
-                continue
-            try:
-                data = json.loads(blob.download_as_text())
-            except Exception as blob_err:
-                # One corrupt/partial object must not blank the whole list.
-                safe_print(f"[DRAFT LIST] Skipping unreadable {blob.name}: {blob_err}")
-                continue
-            drafts.append({
-                'month': data.get('month'),
-                'year': data.get('year'),
-                'currentStep': data.get('currentStep'),
-                'lastSavedBy': data.get('lastSavedBy'),
-                'lastSavedAt': data.get('lastSavedAt'),
-                'filename': blob.name,
-            })
-        drafts.sort(key=lambda d: d.get('lastSavedAt', ''), reverse=True)
-        return jsonify({'success': True, 'drafts': drafts})
-    except Exception as e:
-        safe_print(f"[DRAFT LIST ERROR] {str(e)}")
-        return jsonify({'success': True, 'drafts': []})
-
-
-@app.route('/api/load-draft', methods=['GET'])
-def load_draft():
-    """Load a specific draft from GCS"""
-    if not gcs_client:
-        return jsonify({'success': False, 'error': 'GCS not available'}), 503
-    try:
-        filename = _validate_gcs_key(request.args.get('file'), ('drafts/',))
-        if not filename:
-            return jsonify({'success': False, 'error': 'Invalid draft file'}), 400
-        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
-        blob = bucket.blob(filename)
-        if not blob.exists():
-            return jsonify({'success': False, 'error': 'Draft not found'}), 404
-        data = json.loads(blob.download_as_text())
-        return jsonify({'success': True, 'draft': data})
-    except Exception as e:
-        safe_print(f"[DRAFT LOAD ERROR] {str(e)}")
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-
-@app.route('/api/delete-draft', methods=['DELETE'])
-def delete_draft():
-    """Delete a draft from GCS"""
-    if not gcs_client:
-        return jsonify({'success': False, 'error': 'GCS not available'}), 503
-    try:
-        filename = _validate_gcs_key((request.json or {}).get('file'), ('drafts/',))
-        if not filename:
-            return jsonify({'success': False, 'error': 'Invalid draft file'}), 400
-        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
-        blob = bucket.blob(filename)
-        if blob.exists():
-            blob.delete()
-        safe_print(f"[DRAFT] Deleted {filename}")
-        return jsonify({'success': True})
-    except Exception as e:
-        safe_print(f"[DRAFT DELETE ERROR] {str(e)}")
-        return jsonify({'success': False, 'error': 'Delete failed'}), 500
-
-
-@app.route('/api/publish-draft', methods=['POST'])
-def publish_draft():
-    """Move draft to published in GCS"""
-    if not gcs_client:
-        return jsonify({'success': False, 'error': 'GCS not available'}), 503
-    try:
-        filename = _validate_gcs_key((request.json or {}).get('file'), ('drafts/',))
-        if not filename:
-            return jsonify({'success': False, 'error': 'Invalid draft file'}), 400
-        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
-        source_blob = bucket.blob(filename)
-        if not source_blob.exists():
-            return jsonify({'success': False, 'error': 'Draft not found'}), 404
-        # filename is guaranteed to start with 'drafts/' here, so published_name
-        # is always distinct — no risk of copying an object onto itself and then
-        # deleting it (which previously destroyed non-drafts files).
-        published_name = 'published/' + filename[len('drafts/'):]
-        bucket.copy_blob(source_blob, bucket, published_name)
-        source_blob.delete()
-        safe_print(f"[DRAFT] Published {filename} -> {published_name}")
-        return jsonify({'success': True, 'file': published_name})
-    except Exception as e:
-        safe_print(f"[DRAFT PUBLISH ERROR] {str(e)}")
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-
-@app.route('/api/list-published', methods=['GET'])
-def list_published():
-    """List all published newsletters from GCS"""
-    if not gcs_client:
-        return jsonify({'success': True, 'newsletters': []})
-    try:
-        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
-        blobs = list(bucket.list_blobs(prefix='published/'))
-        newsletters = []
-        for blob in blobs:
-            if not blob.name.endswith('.json'):
-                continue
-            try:
-                data = json.loads(blob.download_as_text())
-            except Exception as blob_err:
-                safe_print(f"[PUBLISHED LIST] Skipping unreadable {blob.name}: {blob_err}")
-                continue
-            newsletters.append({
-                'filename': blob.name,
-                'month': data.get('month'),
-                'year': data.get('year'),
-                'lastSavedBy': data.get('lastSavedBy'),
-                'lastSavedAt': data.get('lastSavedAt'),
-            })
-        newsletters.sort(key=lambda d: d.get('lastSavedAt', ''), reverse=True)
-        return jsonify({'success': True, 'newsletters': newsletters})
-    except Exception as e:
-        safe_print(f"[PUBLISHED LIST ERROR] {str(e)}")
-        return jsonify({'success': True, 'newsletters': []})
-
-
-@app.route('/api/load-published', methods=['GET'])
-def load_published():
-    """Load a specific published newsletter from GCS"""
-    if not gcs_client:
-        return jsonify({'success': False, 'error': 'GCS not available'}), 503
-    try:
-        filename = _validate_gcs_key(request.args.get('file'), ('published/',))
-        if not filename:
-            return jsonify({'success': False, 'error': 'Invalid file'}), 400
-        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
-        blob = bucket.blob(filename)
-        if not blob.exists():
-            return jsonify({'success': False, 'error': 'Not found'}), 404
-        data = json.loads(blob.download_as_text())
-        return jsonify({'success': True, 'draft': data})
-    except Exception as e:
-        safe_print(f"[PUBLISHED LOAD ERROR] {str(e)}")
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-
-@app.route('/api/delete-published', methods=['DELETE'])
-def delete_published():
-    """Delete a published newsletter from GCS"""
-    if not gcs_client:
-        return jsonify({'success': False, 'error': 'GCS not available'}), 503
-    try:
-        filename = _validate_gcs_key((request.json or {}).get('file'), ('published/',))
-        if not filename:
-            return jsonify({'success': False, 'error': 'Invalid file'}), 400
-        bucket = gcs_client.bucket(GCS_DRAFTS_BUCKET)
-        blob = bucket.blob(filename)
-        if blob.exists():
-            blob.delete()
-        return jsonify({'success': True})
-    except Exception as e:
-        safe_print(f"[PUBLISHED DELETE ERROR] {str(e)}")
-        return jsonify({'success': False, 'error': 'Delete failed'}), 500
+        return jsonify({'success': False, 'error': 'Something went wrong on our side. The team has the details.'}), 500
 
 
 # ============================================================================
@@ -3244,7 +4513,7 @@ def serve_template(filename):
 # ============================================================================
 
 if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5002))
+    port = int(os.environ.get('PORT') or 5002)
     debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
 
     print(f"\n{'='*60}")
@@ -3257,4 +4526,20 @@ if __name__ == '__main__':
     print(f"  OAuth:    {'Configured' if not is_local_dev() else 'Skipped (local dev)'}")
     print(f"{'='*60}\n")
 
-    app.run(host='0.0.0.0', port=port, debug=debug)
+    # debug keeps hot reload + tracebacks, but the interactive code console
+    # (evalex) stays OFF: the server listens on the LAN for phone testing and
+    # an open Werkzeug console there would be remote code execution.
+    # One server, ever: a second instance next to a forgotten first one
+    # splits requests between two builds and two in-memory stores - the
+    # 2026-08-31 ghost where fixes randomly "never landed". Refuse to start.
+    import socket as _socket
+    _probe = _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM)
+    try:
+        if _probe.connect_ex(('127.0.0.1', port)) == 0:
+            safe_print(f"[APP] Port {port} already serves a BriteSide instance. "
+                       f"Refusing to start a second one - stop the old server first "
+                       f"(lsof -ti tcp:{port} | xargs kill).")
+            raise SystemExit(1)
+    finally:
+        _probe.close()
+    app.run(host='0.0.0.0', port=port, debug=debug, use_evalex=False)

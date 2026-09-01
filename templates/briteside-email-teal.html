@@ -128,7 +128,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 <!-- ============================================ -->
 <!-- BIRTHDAY SHOUTOUTS                           -->
 <!-- ============================================ -->
-<tr style="display: {{BIRTHDAY_DISPLAY}};">
+<tr data-sec="birthdays" style="display: {{BIRTHDAY_DISPLAY}};">
 <td>
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
@@ -140,7 +140,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 </tr>
 <tr>
 <td style="padding: 28px 40px 8px 40px;" class="mobile-padding">
-<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">&#127874; Happy Birthday!</h2>
+<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">Happy Birthday!</h2>
 </td>
 </tr>
 <tr>
@@ -160,7 +160,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 </tr>
 
 <!-- WORK ANNIVERSARIES -->
-<tr style="display: {{ANNIVERSARY_DISPLAY}};">
+<tr data-sec="anniversaries" style="display: {{ANNIVERSARY_DISPLAY}};">
 <td>
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
@@ -172,7 +172,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 </tr>
 <tr>
 <td style="padding: 28px 40px 8px 40px;" class="mobile-padding">
-<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">&#127881; Work Anniversaries</h2>
+<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">Work Anniversaries</h2>
 </td>
 </tr>
 <tr>
@@ -192,7 +192,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 </tr>
 
 <!-- WELCOME NEW HIRES -->
-<tr style="display: {{WELCOME_DISPLAY}};">
+<tr data-sec="welcome" style="display: {{WELCOME_DISPLAY}};">
 <td class="mobile-padding" style="padding: 24px 40px 0 40px; background-color: #ffffff;">
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-top: 4px solid #31D7CA;">
 <tr>
@@ -200,7 +200,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
 <td style="padding-bottom: 14px; text-align: center;">
-<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 900; color: #272D3F; letter-spacing: -0.3px;">&#128075; Welcome to the Team!</span>
+<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 900; color: #272D3F; letter-spacing: -0.3px;">Welcome to the Team!</span>
 </td>
 </tr>
 <tr>
@@ -220,7 +220,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 <!-- ============================================ -->
 <!-- EMPLOYEE SPOTLIGHT                           -->
 <!-- ============================================ -->
-<tr style="display: {{SPOTLIGHT_DISPLAY}};">
+<tr data-sec="spotlight" style="display: {{SPOTLIGHT_DISPLAY}};">
 <td style="background-color: #ffffff; padding: 0;">
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
@@ -247,7 +247,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 <!-- ============================================ -->
 <!-- COMPANY UPDATES                              -->
 <!-- ============================================ -->
-<tr style="display: {{UPDATES_DISPLAY}};">
+<tr data-sec="updates" style="display: {{UPDATES_DISPLAY}};">
 <td style="background-color: #ffffff; padding: 0;">
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
@@ -332,18 +332,18 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 </table>
 </td>
 </tr>
-<!-- Shout-outs (conditional) -->
-<tr style="display: {{SHOUTOUTS_DISPLAY}};">
-<td style="padding: 10px 40px 28px 40px;" class="mobile-padding">
-{{SHOUTOUTS_SECTION}}
+</table>
 </td>
 </tr>
-</table>
+<!-- Shout-outs (conditional, top-level so it can be arranged and never hides with updates) -->
+<tr data-sec="shoutouts" style="display: {{SHOUTOUTS_DISPLAY}};">
+<td style="background-color: #ffffff; padding: 10px 40px 28px 40px;" class="mobile-padding">
+{{SHOUTOUTS_SECTION}}
 </td>
 </tr>
 
 <!-- GAME SECTION -->
-<tr style="display: {{GAME_DISPLAY}};">
+<tr data-sec="game" style="display: {{GAME_DISPLAY}};">
 <td class="mobile-padding" style="padding: 16px 40px 0 40px; background-color: #ffffff;">
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-top: 4px solid #31D7CA;">
 <tr>
@@ -351,7 +351,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
 <td style="padding-bottom: 10px;">
-<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 900; color: #272D3F; letter-spacing: -0.3px;">&#129513; BriteSide Brain Teaser</span>
+<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 900; color: #272D3F; letter-spacing: -0.3px;">BriteSide Brain Teaser</span>
 </td>
 </tr>
 <tr>
@@ -369,7 +369,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 <!-- ============================================ -->
 <!-- SPECIAL SECTION (conditional)                -->
 <!-- ============================================ -->
-<tr style="display: {{SPECIAL_SECTION_DISPLAY}};">
+<tr data-sec="special" style="display: {{SPECIAL_SECTION_DISPLAY}};">
 <td>
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
@@ -383,6 +383,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 <td style="padding: 28px 40px 32px 40px;" class="mobile-padding">
 <h2 style="margin: 0 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 20px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">{{SPECIAL_TITLE}}</h2>
 <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 25px; color: #4b4b4b; text-align: center;">{{SPECIAL_BODY}}</p>
+{{SPECIAL_EXTRA}}
 </td>
 </tr>
 </table>

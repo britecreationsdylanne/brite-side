@@ -36,7 +36,9 @@ BQ_DATASET = os.environ.get('BQ_DATASET', 'Security_Collection')
 BQ_USER_TABLE = 'user_master'
 BQ_TERMINATED_TABLE = 'terminated'
 
-SYNC_MAX_DEACTIVATION_PCT = float(os.environ.get('SYNC_MAX_DEACTIVATION_PCT', '25'))
+# An empty value (e.g. a .env copied from .env.example with the line left
+# blank) means "use the default" - it must never crash the boot.
+SYNC_MAX_DEACTIVATION_PCT = float(os.environ.get('SYNC_MAX_DEACTIVATION_PCT') or '25')
 
 PHOTO_PREFIX = 'user-photos'
 
@@ -105,6 +107,15 @@ def _cache_photo(gcs_client, media_bucket, email, thumbnail_url):
         return ''
     blob_name = f"{PHOTO_PREFIX}/{email}.jpg"
     public_url = f"https://storage.googleapis.com/{media_bucket}/{blob_name}"
+    # Google-hosted thumbnails default to tiny sizes (=s100 style suffixes),
+    # which rendered blurry in the newsletter. Ask for a 600px version instead;
+    # non-Google URLs pass through untouched.
+    import re as _re
+    if 'googleusercontent.com' in (thumbnail_url or ''):
+        if _re.search(r'=s\d+(-c)?$', thumbnail_url):
+            thumbnail_url = _re.sub(r'=s\d+(-c)?$', '=s600-c', thumbnail_url)
+        elif _re.search(r'[?&]sz=\d+', thumbnail_url):
+            thumbnail_url = _re.sub(r'([?&]sz=)\d+', r'\g<1>600', thumbnail_url)
     try:
         bucket = gcs_client.bucket(media_bucket)
         blob = bucket.blob(blob_name)
@@ -146,6 +157,15 @@ def run(db, gcs_client=None, media_bucket=None, collection='employees',
         d = doc.to_dict() or {}
         key = (d.get('email') or doc.id).strip().lower()
         existing[key] = d
+
+    # People an admin explicitly removed stay removed (D6-47): the remove
+    # endpoint writes a tombstone, and the sync never re-inserts one.
+    tombstones = set()
+    try:
+        for doc in db.collection('sync_tombstones').stream():
+            tombstones.add(((doc.to_dict() or {}).get('email') or doc.id).strip().lower())
+    except Exception:
+        pass
 
     # Treat a missing `active` (legacy docs) as active.
     active_count = sum(1 for d in existing.values() if d.get('active', True))
@@ -236,6 +256,8 @@ def run(db, gcs_client=None, media_bucket=None, collection='employees',
                 new_doc['photo_url'] = url
                 new_doc['photo_cached'] = True
                 photos_cached += 1
+            if email in tombstones:
+                continue   # removed by an admin: never pulled back (D6-47)
             _commit(email, new_doc)
             existing[email] = new_doc
             created += 1

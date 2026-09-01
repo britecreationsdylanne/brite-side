@@ -167,7 +167,7 @@ The BriteSide
 <!-- ============================================ -->
 <!-- BIRTHDAYS SECTION                            -->
 <!-- ============================================ -->
-<tr style="display: {{BIRTHDAY_DISPLAY}};">
+<tr data-sec="birthdays" style="display: {{BIRTHDAY_DISPLAY}};">
 <td class="mobile-padding" style="padding: 0 40px 0 40px; background-color: #fdfcfa;">
 <!--[if !mso]><!-->
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border: 2px dashed #31D7CA; border-radius: 16px;">
@@ -180,7 +180,7 @@ The BriteSide
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
 <td align="center" style="padding-bottom: 14px;">
-<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 800; color: #272D3F;">&#127874; Happy Birthday!</span>
+<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 800; color: #272D3F;">Happy Birthday!</span>
 </td>
 </tr>
 <tr>
@@ -207,7 +207,7 @@ The BriteSide
 </tr>
 
 <!-- WORK ANNIVERSARIES -->
-<tr style="display: {{ANNIVERSARY_DISPLAY}};">
+<tr data-sec="anniversaries" style="display: {{ANNIVERSARY_DISPLAY}};">
 <td>
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
@@ -219,7 +219,7 @@ The BriteSide
 </tr>
 <tr>
 <td style="padding: 28px 40px 8px 40px;" class="mobile-padding">
-<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">&#127881; Work Anniversaries</h2>
+<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">Work Anniversaries</h2>
 </td>
 </tr>
 <tr>
@@ -239,7 +239,7 @@ The BriteSide
 </tr>
 
 <!-- WELCOME NEW HIRES -->
-<tr style="display: {{WELCOME_DISPLAY}};">
+<tr data-sec="welcome" style="display: {{WELCOME_DISPLAY}};">
 <td class="mobile-padding" style="padding: 24px 40px 0 40px; background-color: #fdfcfa;">
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-top: 4px solid #31D7CA;">
 <tr>
@@ -247,7 +247,7 @@ The BriteSide
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
 <td style="padding-bottom: 14px; text-align: center;">
-<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 900; color: #272D3F; letter-spacing: -0.3px;">&#128075; Welcome to the Team!</span>
+<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 900; color: #272D3F; letter-spacing: -0.3px;">Welcome to the Team!</span>
 </td>
 </tr>
 <tr>
@@ -267,7 +267,7 @@ The BriteSide
 <!-- ============================================ -->
 <!-- SPOTLIGHT SECTION                            -->
 <!-- ============================================ -->
-<tr style="display: {{SPOTLIGHT_DISPLAY}};">
+<tr data-sec="spotlight" style="display: {{SPOTLIGHT_DISPLAY}};">
 <td class="mobile-padding" style="padding: 0 40px 0 40px; background-color: #fdfcfa;">
 <!--[if !mso]><!-->
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border: 2px dashed #31D7CA; border-radius: 16px;">
@@ -280,7 +280,7 @@ The BriteSide
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
 <td align="center" style="padding-bottom: 16px;">
-<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 800; color: #272D3F;">&#x2B50; &#x2728; Employee Spotlight &#x2728; &#x2B50;</span>
+<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 800; color: #272D3F;">Employee Spotlight</span>
 </td>
 </tr>
 <tr><td>{{SPOTLIGHT_SECTION}}</td></tr>
@@ -301,7 +301,7 @@ The BriteSide
 <!-- ============================================ -->
 <!-- UPDATES SECTION                              -->
 <!-- ============================================ -->
-<tr style="display: {{UPDATES_DISPLAY}};">
+<tr data-sec="updates" style="display: {{UPDATES_DISPLAY}};">
 <td class="mobile-padding" style="padding: 0 40px 0 40px; background-color: #fdfcfa;">
 <!--[if !mso]><!-->
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border: 2px dashed #31D7CA; border-radius: 16px;">
@@ -407,13 +407,13 @@ The BriteSide
 </table>
 </td>
 </tr>
-<!-- Shout-outs (conditional) -->
-<tr style="display: {{SHOUTOUTS_DISPLAY}};">
-<td style="padding: 10px 40px 28px 40px;" class="mobile-padding">
-{{SHOUTOUTS_SECTION}}
+</table>
 </td>
 </tr>
-</table>
+<!-- Shout-outs (conditional, top-level so it can be arranged and never hides with updates) -->
+<tr data-sec="shoutouts" style="display: {{SHOUTOUTS_DISPLAY}};">
+<td style="background-color: #ffffff; padding: 10px 40px 28px 40px;" class="mobile-padding">
+{{SHOUTOUTS_SECTION}}
 </td>
 </tr>
 </table>
@@ -428,7 +428,7 @@ The BriteSide
 </tr>
 
 <!-- GAME SECTION -->
-<tr style="display: {{GAME_DISPLAY}};">
+<tr data-sec="game" style="display: {{GAME_DISPLAY}};">
 <td class="mobile-padding" style="padding: 16px 40px 0 40px; background-color: #fdfcfa;">
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-top: 4px solid #31D7CA;">
 <tr>
@@ -436,7 +436,7 @@ The BriteSide
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
 <tr>
 <td style="padding-bottom: 10px;">
-<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 900; color: #272D3F; letter-spacing: -0.3px;">&#129513; BriteSide Brain Teaser</span>
+<span class="section-heading" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 900; color: #272D3F; letter-spacing: -0.3px;">BriteSide Brain Teaser</span>
 </td>
 </tr>
 <tr>
@@ -454,7 +454,7 @@ The BriteSide
 <!-- ============================================ -->
 <!-- SPECIAL SECTION                              -->
 <!-- ============================================ -->
-<tr style="display: {{SPECIAL_SECTION_DISPLAY}};">
+<tr data-sec="special" style="display: {{SPECIAL_SECTION_DISPLAY}};">
 <td class="mobile-padding" style="padding: 0 40px 0 40px; background-color: #fdfcfa;">
 <!--[if !mso]><!-->
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border: 2px dashed #31D7CA; border-radius: 16px;">
@@ -466,6 +466,7 @@ The BriteSide
 <td class="card-padding" style="padding: 24px 28px; text-align: center;">
 <h3 class="section-heading" style="margin: 0 0 12px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 800; color: #272D3F;">{{SPECIAL_TITLE}}</h3>
 <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 25px; color: #555555;">{{SPECIAL_BODY}}</p>
+{{SPECIAL_EXTRA}}
 </td>
 </tr>
 </table>
