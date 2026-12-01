@@ -6984,16 +6984,12 @@
         .dept-head2 .dh-count { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.78); border-radius: 999px; padding: 4px 10px 0; }   /* DS-A4 (requirements of 2026-10-16, L1, 7.1): the digits on the pill's centre (they read 1.8px high in the band), its 19px unchanged */
         .dept-head2.dcv .dh-count { color: var(--dc-ink); }
         html.dark .dept-head2.dcv .dh-count { background: rgba(0,0,0,0.32); color: var(--dc-inkd); }
-        /* standing cards washed with the portrait. RS-8 (sweep-17): the
-           person's own photo lies behind their card again, as the build
-           before the sweep drew it (a 26 percent wash that fades out toward
-           the foot, under the words; a card with a photo stands its words at
-           the foot). A card with no photo has no wash and is the old card
-           with no photo. The department's cap is the D80-01 block's. */
+        /* standing cards. 2026-12-01: the wash of the person's own photo
+           behind their card (RS-8) is gone; every card, with a photo or
+           without, is one anatomy on its department's colour (the rule beside
+           the department's cap, the D80-01 block's). */
         .dir-card { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; }
-        .dir-card.has-photo { justify-content: flex-end; }
-        .dc-photo { position: absolute; inset: 0; background-size: cover; background-position: center 20%; opacity: 0.26; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); pointer-events: none; }
-        .dir-card > *:not(.dc-photo) { position: relative; }
+        .dir-card > * { position: relative; }
         .dir-card > .dir-main > * { position: relative; }   /* D78-3078: the face and the words in the person part lie over the wash as each did beside it (on a phone the part is no box; there the face takes its own absolute place) */
         /* D44-13 (required, after the half-width add form): admin forms
            take the whole line on phones. */
@@ -10177,7 +10173,6 @@
         .dir-grid > .dir-card { grid-row: span 2; }
         :where(html:not(.bs-phone)) .dir-grid > .dir-card { display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
         :where(html:not(.bs-phone)) .dir-card > :is(.dir-main, .dir-edit-form) { grid-row: 1; }   /* an open form (Add a person, an editor's edit, Edit my profile) is the person part: its height never stretches the row's feet */
-        :where(html:not(.bs-phone)) .dir-card.has-photo > .dir-main { align-self: end; }
         :where(html:not(.bs-phone)) .dir-card > .dir-foot { grid-row: 2; display: grid; grid-template-rows: auto 1fr; }
         .dir-foot > .dir-chips { grid-row: 1; }
         .dir-foot > .dir-doors { grid-row: 2; align-self: end; }
@@ -11058,6 +11053,11 @@
         .dir-card[style*="--dc-fg"]:hover { border-top-color: var(--dc-fg); }
         html.dark .dir-card[style*="--dc-fg"], html.dark .dir-card[style*="--dc-fg"]:hover { border-top-color: var(--dc-cued); }
         html.bs-phone .dir-card[style*="--dc-fg"] { border-top: 0; }
+        /* The Faces card's backdrop is its department's colour (2026-12-01, replacing the wash of the person's own
+           photo behind the card): the department tint under the cap, fading to the plain card before the foot, so
+           the chips (the same tint) and the doors stand on the card's own surface. A phone row stays plain. */
+        :where(html:not(.bs-phone)) .dir-card[style*="--dc-bg"] { background: linear-gradient(180deg, color-mix(in srgb, var(--dc-bg) 72%, var(--surface)) 0, color-mix(in srgb, var(--dc-bg) 30%, var(--surface)) 38%, var(--surface) 68%); }
+        :where(html.dark:not(.bs-phone)) .dir-card[style*="--dc-bg"] { background: linear-gradient(180deg, color-mix(in srgb, var(--dc-bgd) 78%, var(--surface)) 0, color-mix(in srgb, var(--dc-bgd) 34%, var(--surface)) 38%, var(--surface) 68%); }
         /* The org tree: the same pair as a 3px cap. The cap moves the card's
            padding box 2px down against the 1px line, so the stub, the side
            arrows, the up arrow and the team button move up by those 2px and
@@ -33371,14 +33371,6 @@ if (location.protocol === 'file:') {
         var ini = document.createElement('span');
         ini.innerHTML = avatarIni(img.getAttribute('data-initials') || '');   // OT-AV (D78-3025): the letters by the one markup
         tile.replaceChild(ini.firstChild || document.createTextNode(''), img);
-        // The Faces card washes the same photo behind its words: with no
-        // photo it is the plain card, as renderDirCard draws it.
-        var card = tile.closest ? tile.closest('.dir-card.has-photo') : null;
-        if (card) {
-            card.classList.remove('has-photo');
-            var wash = card.querySelector('.dc-photo');
-            if (wash && wash.parentNode) wash.parentNode.removeChild(wash);
-        }
     }
     function _avRetry() {
         var now = Date.now();
@@ -73061,19 +73053,14 @@ if (location.protocol === 'file:') {
         var email = (e.email || '').toLowerCase();
         var inactive = _dirIsEditor && e.active === false;
         var av = avatarHtmlInner(email, e.name, e);
-        // RS-8 (sweep-17): a person with a photo has it washed behind their
-        // card again, as before the sweep (has-photo and the .dc-photo child,
-        // first in the card so every word lies over it; it takes no pointer,
-        // so the whole card stays the door, D78-2227). D80-01: the department
-        // is the card's 4px cap (the entry's values on the card); the chips
-        // stay the door to the department.
-        // AV-1 (D78-2630): a photo that does not load is no photo here too:
-        // the plain card with no wash (avatarFail takes both from a card
-        // already drawn when the face's image fails).
+        // 2026-12-01: the person's photo is no longer washed behind their card
+        // (the mirrored backdrop, RS-8); the card's backdrop is its
+        // department's colour, from the entry's values on the card (the CSS
+        // beside the department's 4px cap, D80-01). The photo shows once, in
+        // the face. The chips stay the door to the department.
         var dcPhoto = avatarPhoto(e);
-        var cardOpen = '<div class="dir-card' + (inactive ? ' inactive' : '') + (dcPhoto ? ' has-photo' : '') + '" id="dir-' + escapeAttr(email) + '" style="' + escapeAttr(mainDeptEntry(e).css) + '"';
-        var wash = dcPhoto ? '<div class="dc-photo" style="background-image:url(\'' + jsAttr(dcPhoto) + '\');"></div>' : '';
-        var h = cardOpen + '>' + wash;
+        var cardOpen = '<div class="dir-card' + (inactive ? ' inactive' : '') + '" id="dir-' + escapeAttr(email) + '" style="' + escapeAttr(mainDeptEntry(e).css) + '"';
+        var h = cardOpen + '>';
         var isMe = !!(window.AUTH_USER && (window.AUTH_USER.email || '').toLowerCase() === email);
         var mine = !_dirIsEditor && isMe;   // D78-2871: a member's own card, whose three dots hold Edit my profile and Change photo
 
@@ -73087,7 +73074,7 @@ if (location.protocol === 'file:') {
         }
 
         // D78-2227: outside the edit forms the whole card opens the profile.
-        h = cardOpen + ' data-door="1" onclick="dirCardOpen(event, \'' + jsAttr(email) + '\')">' + wash;
+        h = cardOpen + ' data-door="1" onclick="dirCardOpen(event, \'' + jsAttr(email) + '\')">';
         var dprof = ' onclick="openProfile(\'' + jsAttr(email) + '\')" style="cursor:pointer;"';
         var whereBits = [];
         if (e.location) whereBits.push(escapeHtml(e.location));
