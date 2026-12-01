@@ -40,10 +40,11 @@ read for faces.
   - A video is read in a child process (_video_child_run): its address space
     limited to VIDEO_MEMORY where the kernel holds the limit (Linux, the
     deploy's), its own resident size watched against the same number
-    everywhere (on Linux a number that starts at its worker's own peak, so a
-    worker that has once passed VIDEO_MEMORY reads no video until it
-    restarts: LIVE-MEM-2 in the register), killed with everything it started
-    at VIDEO_BUDGET_S, and each frame detected as it is read.
+    everywhere (on Linux the child's own peak since its start, VmHWM, never
+    ru_maxrss, which begins at its worker's peak there and once stopped
+    every video after a worker had passed VIDEO_MEMORY: LIVE-MEM-2 in the
+    register, fixed 2026-12-01), killed with everything it started at
+    VIDEO_BUDGET_S, and each frame detected as it is read.
   - A frame keeps at most MAX_BOXES_FRAME faces and a file MAX_BOXES_FILE; a
     file past either is not read (never a list that leaves a found face out).
   - A process keeps at most SCANS_AT_ONCE detectors (_detector_take: a pool
@@ -664,15 +665,40 @@ def _windows_peak():
     return peak
 
 
+def _linux_peak():
+    """Linux: a function answering this process's own peak resident size in
+    bytes, counted from its own start (LIVE-MEM-2). ru_maxrss is not that
+    number there: the kernel carries it across exec, so a child's begins at
+    the peak of the worker that started it, and a worker that had once passed
+    VIDEO_MEMORY ended every video child as 'out of memory' until it
+    restarted. VmHWM belongs to the child's own memory, new at exec; where
+    /proc does not give it, the resident size of this moment (statm)."""
+    page = os.sysconf('SC_PAGE_SIZE')
+
+    def peak():
+        try:
+            with open('/proc/self/status') as fh:
+                for line in fh:
+                    if line.startswith('VmHWM:'):
+                        return int(line.split()[1]) * 1024
+        except (OSError, ValueError, IndexError):
+            pass
+        with open('/proc/self/statm') as fh:
+            return int(fh.read().split()[1]) * page
+    return peak
+
+
 def _watch_memory(limit):
     """The child's own watch on its resident size (every 50 ms), the limit's
     hold where the kernel refuses an address-space limit: past `limit` the
     child answers 'out of memory' and ends at once."""
     if _WINDOWS:
         peak = _windows_peak()
+    elif sys.platform.startswith('linux'):
+        peak = _linux_peak()
     else:
         import resource
-        unit = 1 if sys.platform == 'darwin' else 1024   # ru_maxrss: bytes on macOS, kilobytes on Linux
+        unit = 1 if sys.platform == 'darwin' else 1024   # ru_maxrss: bytes on macOS, kilobytes elsewhere
 
         def peak():
             return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit

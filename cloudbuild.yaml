@@ -66,6 +66,12 @@ steps:
       - '--platform'
       - 'managed'
       - '--allow-unauthenticated'
+      # The app imports a lot of Python; on throttled post-probe CPU a cold
+      # worker needs ~2 min. The HTTP probe keeps startup CPU boosted until
+      # the app truly answers, and min-instances=1 keeps one warm so users
+      # and deploys never hit the cold-start window (Sep 2026 incident).
+      - '--startup-probe=httpGet.path=/health,initialDelaySeconds=5,periodSeconds=5,timeoutSeconds=4,failureThreshold=48'
+      - '--min-instances=1'
       # The service's memory (D84-22, the D84-B1 security review's F7): 2 GiB, twice what D84-22 first named, by the
       # requirement of 2026-11-21.
       # OpenCV loads in each of the two gunicorn workers and a video's face scan runs in a child process held to 768 MB,
