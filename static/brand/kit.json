@@ -1,0 +1,241 @@
+{
+ "approved": "2026-10-23 21:49",
+ "date": "2026-10-30",
+ "inputs": {
+  "local-only/brand/briteside-logo/approved/briteside-logo-2d-dark.png": {
+   "bytes": 78057,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-2d-dark.png",
+   "sha256": "62de8c931671cbd734cf29648b1e91bf57bb0c528ffea16164cfed59abaeced1"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-2d-dark.svg": {
+   "bytes": 28332,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-2d-dark.svg",
+   "sha256": "d480657020c44bfc6471d4a530e492b6b0e89885be306fa8f3274ee754795e6b"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-2d-light.png": {
+   "bytes": 76214,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-2d-light.png",
+   "sha256": "2a6b84144ce975eb48041c21d920f13b4bc3de367a50f045c3aa44e269b02b47"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-2d-light.svg": {
+   "bytes": 28332,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-2d-light.svg",
+   "sha256": "3e021334f0025364466c522aa26bc3c3a5279c510f6c584060c8e09d75189b41"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-2d-transparent.svg": {
+   "bytes": 28282,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-2d-transparent.svg",
+   "sha256": "adb374dec468effac1e6580056611a68c9315d5c181058543cc3a909494a7501"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-3d-dark.png": {
+   "bytes": 2675556,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-3d-dark.png",
+   "sha256": "9339e00292c3de488ae14c0ff4d12ea8212ed80907b36d3d4168df34882a061e"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-3d-light.png": {
+   "bytes": 2683052,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-3d-light.png",
+   "sha256": "21e9aa8d8411b6e60e0d896214360a84b46649c478021f7f1f996b993ae5d9dc"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-3d-transparent.png": {
+   "bytes": 1693982,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-3d-transparent.png",
+   "sha256": "0dc4fde17ee6628444b484fa051275639b2e5485796baf17a419e35e2bb9451d"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-mono-bright-transparent.png": {
+   "bytes": 53983,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-mono-bright-transparent.png",
+   "sha256": "7ae57a6291df86ef2901c6adccf34816b424b233b563a482d5da52e7db9e0a85"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-mono-bright-transparent.svg": {
+   "bytes": 25111,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-mono-bright-transparent.svg",
+   "sha256": "15f0b17f9eb9fa145084af7c4005fc81b3e12c5f480b3844411090c5e224f12b"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-mono-transparent.png": {
+   "bytes": 53103,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-mono-transparent.png",
+   "sha256": "1358767fb078aa5333a1a90e0a8ca00b13ecb9a7f360a3e646ff9ace7ea30b0d"
+  },
+  "local-only/brand/briteside-logo/approved/briteside-logo-mono-transparent.svg": {
+   "bytes": 25111,
+   "from": ".claude/qa-salvage/logo-final/out/briteside-logo-mono-transparent.svg",
+   "sha256": "e4a79f757e61b850bdf45d05dee364dd7a4a9d73d4b1fe30e7fbcd80319c6742"
+  },
+  "local-only/brand/briteside-logo/lockups/branding/README.md": {
+   "bytes": 682,
+   "from": ".claude/qa-salvage/logo-final/wordmark/branding/README.md",
+   "sha256": "ef9f50a1f09c599f47d10d35969408784e5f077d36e26fa7add144cf677b0004"
+  },
+  "local-only/brand/briteside-logo/lockups/branding/briteside-lockup-navy.png": {
+   "bytes": 142782,
+   "from": ".claude/qa-salvage/logo-final/wordmark/branding/briteside-lockup-navy.png",
+   "sha256": "f1c3ae7f157bf77977cda9390608e7c87125c98300fef024364bfe1d0b238d7d"
+  },
+  "local-only/brand/briteside-logo/lockups/branding/briteside-lockup-steel-blue.png": {
+   "bytes": 141782,
+   "from": ".claude/qa-salvage/logo-final/wordmark/branding/briteside-lockup-steel-blue.png",
+   "sha256": "4e649ea7be59dd5ad126f38a58c2ba2abc4bcddd25f13c63068160ed5cd94fe6"
+  },
+  "local-only/brand/briteside-logo/lockups/standby/briteside-lockup-bright-teal-31D7CA.png": {
+   "bytes": 59918,
+   "from": ".claude/qa-salvage/logo-final/wordmark/standby/briteside-lockup-bright-teal-31D7CA.png",
+   "sha256": "a980fd90b43f919cdda628dd05bb37fa062a744b0c38b02866d9df7c7543b58b"
+  },
+  "local-only/brand/briteside-logo/lockups/standby/briteside-lockup-deep-teal-008182.png": {
+   "bytes": 60156,
+   "from": ".claude/qa-salvage/logo-final/wordmark/standby/briteside-lockup-deep-teal-008182.png",
+   "sha256": "de4122808bfbdf110db00a036850a29180fd2eed48f9646aeccfa0c1080a6d0e"
+  },
+  "local-only/brand/briteside-logo/lockups/standby/briteside-lockup-for-dark-grounds-transparent.png": {
+   "bytes": 151640,
+   "from": ".claude/qa-salvage/logo-final/wordmark/standby/briteside-lockup-for-dark-grounds-transparent.png",
+   "sha256": "5ba8b82bc86e00c761afe04b9a1b1310f2a4eaaff7f7c7ee88780bec1bf27fe7"
+  },
+  "local-only/brand/briteside-logo/lockups/standby/briteside-lockup-for-light-grounds-transparent.png": {
+   "bytes": 152523,
+   "from": ".claude/qa-salvage/logo-final/wordmark/standby/briteside-lockup-for-light-grounds-transparent.png",
+   "sha256": "e03aba8c515698205a6df29e988b80957d7589f4f0e39f1d8e7d63a07029df8f"
+  },
+  "local-only/brand/briteside-logo/lockups/standby/briteside-lockup-light-E1E7EF.png": {
+   "bytes": 143280,
+   "from": ".claude/qa-salvage/logo-final/wordmark/standby/briteside-lockup-light-E1E7EF.png",
+   "sha256": "4bf5e3890c4a3efab47d1837530ac4301d9e3071df607682faf8b81f65131a7c"
+  },
+  "local-only/brand/briteside-logo/lockups/standby/briteside-lockup-product-light-F4F7FC.png": {
+   "bytes": 143006,
+   "from": ".claude/qa-salvage/logo-final/wordmark/standby/briteside-lockup-product-light-F4F7FC.png",
+   "sha256": "ce2bd9a2a2be8ad38d46f6d60d740084f707f016ff007d597197e578c2bfc668"
+  },
+  "local-only/brand/briteside-logo/reference/codex-1.webp": {
+   "bytes": 82794,
+   "from": ".claude/qa-salvage/logo-final/in/1.webp",
+   "sha256": "7adde6cdf09bd97ad590cb1d3dca790277cd1be529bd1812ce9c326e03dd6b73"
+  },
+  "local-only/brand/briteside-logo/reference/codex-2.webp": {
+   "bytes": 74572,
+   "from": ".claude/qa-salvage/logo-final/in/2.webp",
+   "sha256": "eed8fd5883b2796cd5f7f6c47059a45007ddec9a63f3bc8dc0a3d00ced26c342"
+  },
+  "local-only/brand/briteside-logo/reference/codex-3.webp": {
+   "bytes": 65622,
+   "from": ".claude/qa-salvage/logo-final/in/3.webp",
+   "sha256": "82297fbbeaa52a53d33aac22aad6d13c511fe2df67c7a4e98bb6e5597c5a028c"
+  },
+  "local-only/brand/briteside-logo/reference/codex-4.webp": {
+   "bytes": 79394,
+   "from": ".claude/qa-salvage/logo-final/in/4.webp",
+   "sha256": "a0d5dae41209b5acd649621f2514f33f50bbf877dbc2d65759f9365cbc7bedf2"
+  },
+  "local-only/brand/briteside-logo/reference/ref-house3.png": {
+   "bytes": 1633823,
+   "from": ".claude/qa-salvage/logo-final/in/ref-house3.png",
+   "sha256": "53d7747c287fa1efeb5a9131a1b800efcd0d08e148e66ae1a073e03bd0df685b"
+  },
+  "local-only/brand/briteside-logo/wordmark/briteside-wordmark-dark.png": {
+   "bytes": 39989,
+   "from": ".claude/qa-salvage/logo-final/wordmark/briteside-wordmark-dark.png",
+   "sha256": "67f37a4903af11674992ce8c4352ec834a6a14795fec59c6502072c51568c128"
+  },
+  "local-only/brand/briteside-logo/wordmark/briteside-wordmark-dark.svg": {
+   "bytes": 4086,
+   "from": ".claude/qa-salvage/logo-final/wordmark/briteside-wordmark-dark.svg",
+   "sha256": "12be187f41bd66d7760f9873efe878807132979af15806b085cd71a6899ffeb5"
+  },
+  "local-only/brand/briteside-logo/wordmark/briteside-wordmark-light.png": {
+   "bytes": 39877,
+   "from": ".claude/qa-salvage/logo-final/wordmark/briteside-wordmark-light.png",
+   "sha256": "eddb9a0d1864a8fe0f4980dc5392f184e883871c0d85d1b7f550b287b4ecb32a"
+  },
+  "local-only/brand/briteside-logo/wordmark/briteside-wordmark-light.svg": {
+   "bytes": 4080,
+   "from": ".claude/qa-salvage/logo-final/wordmark/briteside-wordmark-light.svg",
+   "sha256": "f506568514ff5ca0ffe16ebe47b93cb6e52dbee8886203c0129d46ea220ae460"
+  },
+  "local-only/tools/logo_kit.py": {
+   "bytes": 81042,
+   "sha256": "fbf823589f4e2433b53e9998ba95638fa12c54a6192e145865b40b7d725b8aab"
+  }
+ },
+ "kit_version": 1,
+ "name": "glass-door-house-3d",
+ "outputs": {
+  "backend/brand_strings.py": {
+   "bytes": 17790,
+   "sha256": "48013edaec3317eecf6472b8056a29a4f6ddb18deb2e33e58cccfc707d1a41cb"
+  },
+  "static/brand/favicon-16.png": {
+   "bytes": 847,
+   "sha256": "9e0d6c67a488bb7f85b48769e2cd5fbae93347ae9f6c350240080b8e36746ef7"
+  },
+  "static/brand/favicon-32.png": {
+   "bytes": 2461,
+   "sha256": "b95a6fdf44b829d6676419ab2ca978c937142ea2412dbd4149786c27aa509728"
+  },
+  "static/brand/favicon-48.png": {
+   "bytes": 4625,
+   "sha256": "b5be3ddf08f1b73beb41fb415a7e5d2c4425511f1fab7dcfc24f7782f36b9766"
+  },
+  "static/brand/house-3d-192.webp": {
+   "bytes": 7848,
+   "sha256": "5282397ce05d4b89e4948296d5e2ea906c95ae5b6609f4692546699894035b13"
+  },
+  "static/brand/house-3d-512.webp": {
+   "bytes": 29600,
+   "sha256": "9f03b518c9246f3f8b61df614d716f2621a89639c063704b2a128ec10b754f7c"
+  },
+  "static/brand/mark.js": {
+   "bytes": 22217,
+   "kit_assets_sha256": "bfa64ec8f4de1615b077121921b4f4d8f576a8e14dddf44be6ea7cae0643a052"
+  },
+  "static/email/house-3d-440.png": {
+   "bytes": 178946,
+   "sha256": "427e9a85482521660f7d4c065b60a4a1167fd17d694d17adc16babe5f9f679d0"
+  },
+  "static/email/house-3d-448.png": {
+   "bytes": 167387,
+   "sha256": "7f3e5c76eed8825c5cf5bf12b9f6afc4a8d68d879dccad1d9063cdba1a549d94"
+  },
+  "static/email/house-3d-dark-440.png": {
+   "bytes": 130028,
+   "sha256": "6ed080aaf466b34db7ec5c5f55e6b50578c5dcb921b13b24107498bca31ba2ab"
+  },
+  "static/email/wordmark-dark.png": {
+   "bytes": 11963,
+   "sha256": "eaf830939a0997434931e47f2df88f6f24c23d0db90f6d625609e0c0aa268451"
+  },
+  "static/email/wordmark-ink-navy.png": {
+   "bytes": 11854,
+   "sha256": "9f999515f77fa40f95994af5324d338d2a37033c9510ec9e71f9841db78eef62"
+  },
+  "static/email/wordmark-ink-white.png": {
+   "bytes": 11848,
+   "sha256": "b2904d9feb03dca1733948e7259f8b043162c2680a30a9bc204bce14fb5d4429"
+  },
+  "static/email/wordmark-light.png": {
+   "bytes": 11970,
+   "sha256": "b74eccbc0e394925d69d51a5ffc9c2961e5c0ef3488c83746d92a6501902d1ca"
+  },
+  "static/icons/apple-touch-icon.png": {
+   "bytes": 28224,
+   "sha256": "6095c0bc41c4580e8c88ca7fb83d51c424483b96ba03255013fd2745a62efc82"
+  },
+  "static/icons/icon-192.png": {
+   "bytes": 31199,
+   "sha256": "09514b51edf9d4f61e1d0824334d4db0ee20632419a87cd6d478d7882852ebef"
+  },
+  "static/icons/icon-512.png": {
+   "bytes": 173331,
+   "sha256": "ec8e47d6f0667e308d256dc4a713827727fd2302cf43db78535032aaa205b68c"
+  },
+  "static/icons/icon-maskable-512.png": {
+   "bytes": 178488,
+   "sha256": "2e7e4a2999f7ff36c56c96471806753a26de537a1cdc0b7796bd60e143fab8b6"
+  },
+  "static/icons/share-card.png": {
+   "bytes": 63014,
+   "sha256": "a485cb901417392743a18bd2430618b7d1f9f3be562b08d724073fddf12886d4"
+  }
+ },
+ "silhouette_iou": 0.9989
+}

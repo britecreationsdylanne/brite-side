@@ -1,0 +1,544 @@
+{
+ "sizes": [
+  512,
+  256,
+  128
+ ],
+ "stickers": {
+  "announcement": {
+   "files": {
+    "announcement-128.webp": "a53d69f83b611fa2e281bea0a7c4f40bfbceb88218465ab97c72b1adc25f1f56",
+    "announcement-256.webp": "67a9b0103c39eb972cbfe7555136d6c5ccea351b22f78b9f9ffad879c8cfe1f7",
+    "announcement.webp": "708dd97fe3a8cc780e78e16962a6fba69101e516ba51dd0921d995bb3bd692b4"
+   },
+   "from": "02-themed-stickers/signals/announcement.png"
+  },
+  "birthday": {
+   "files": {
+    "birthday-128.webp": "14a0ebfe2591babe5bbee1bcb0daeb650d480da90389781743a758a85ffb5da0",
+    "birthday-256.webp": "6e64d556fb2d2723dfc446fd419d5e211cf0077dd7cc4e63d7520f8a5ef76bf7",
+    "birthday.webp": "a533da8323d42e75a64424a1bddb14a7f59dfc7e75dc6b66c29c86befc56f4ab"
+   },
+   "from": "02-themed-stickers/celebrations/birthday.png"
+  },
+  "blanket": {
+   "files": {
+    "blanket-128.webp": "1f747ef63e1bf1f02e43b7bc55608439d8990f3620a68505fe886aa3465bfc5a",
+    "blanket-256.webp": "57ad1fe3b90067c6d2d0d138ae6caa3792faa78110ddaf1f4de87ef0447c958c",
+    "blanket.webp": "b1b368e0efda8eb3eecb7fad210b85ff7189609362d05bc03b80ea5724011a45"
+   },
+   "from": "02-themed-stickers/comfort/blanket.png"
+  },
+  "bow": {
+   "files": {
+    "bow-128.webp": "b7c73d5d1759f7f1671744afe81ca09eff6f6a697c63f60ba6ae9f08c813cb4c",
+    "bow-256.webp": "1cf8441bc256d11647d0eb38baa8dc97d2dcff9da4db1e2ef5d0c08b3c3fba0d",
+    "bow.webp": "1d402d49faf28a36a79c90250be2aa409d33eb00c83728ab90e398b8574066f8"
+   },
+   "from": "02-themed-stickers/pairs/bow.png"
+  },
+  "cheer": {
+   "files": {
+    "cheer-128.webp": "08624bd3a01a5842c0327692bd8faeefd17b6a58171a9fad6a36996b8d43385a",
+    "cheer-256.webp": "f76db90684ad67825ecee1560ab2aa3cb94667ae835e6b35b28fe1fe5ca878c0",
+    "cheer.webp": "6fc1c6bd8c7187567f0732dacae0d09bb3fb035728e8f82c67cf06a8efb76a99"
+   },
+   "from": "01-app-poses/cheer.png",
+   "master_sha256": "ce7e7db8d84af2d16b75d6a8f4920f57f7d22808c74a1a3ddff12d95aeb51a66"
+  },
+  "chin-rest": {
+   "files": {
+    "chin-rest-128.webp": "fd7d6274ce37bff28178e801c2b2a69f0761f918b18cad60c08ba9563184c4de",
+    "chin-rest-256.webp": "ed612dda2a7a7d52bc3625c0682f2cc87c0b3c501c90c8bfe832d2eeedd63edd",
+    "chin-rest.webp": "55e101ebdfc5710c1ab3218af885b6675d3eb6f17e4f1971f095cc1cfa4cc32e"
+   },
+   "from": "02-themed-stickers/positions/chin-rest.png"
+  },
+  "clap": {
+   "files": {
+    "clap-128.webp": "7e7fb2d257c4d64f602d53932929b5abd25b13353dcd0699d55cda9cc4cf7f9a",
+    "clap-256.webp": "21fbbd4696092182c87d41bf063ea4a427f30241b9c9e7b484b21ec7425a87f6",
+    "clap.webp": "275b264a5707182c1195b7a86afed39fe541b456a468d79696b677ed2b00cb38"
+   },
+   "from": "02-themed-stickers/celebrations/trophy.png",
+   "master_sha256": "404a4fd62a3381327399ff7ece5ef662322056991b5414fd8490a94f1c56a2ec"
+  },
+  "coffee": {
+   "files": {
+    "coffee-128.webp": "4180f2c908940b9db386faa24ff8742edda187726c8806ccc838309b45bf80df",
+    "coffee-256.webp": "be82115bcce10b0a7fff88c819fb1fe1a229c526ff46c1fa64947b0f4858567d",
+    "coffee.webp": "fd18ed3d352911968c18b1f315b3a3e2cbfcec4d7db2af5164b4ea149cfeda76"
+   },
+   "from": "01-app-poses/coffee.png",
+   "master_sha256": "35f1faaa15a4434b4b32b5949c6d87663f76a8997d075e1de7845ab5907c65ff"
+  },
+  "comet": {
+   "files": {
+    "comet-128.webp": "a0c959ee64826ff9c086c772f365a7157b553fc7caf989f260bc5eca441d586b",
+    "comet-256.webp": "e83a9df3ae95cc1236426193e4efe15d8e5bf116dca4b2c8126c508459e7b6ba",
+    "comet.webp": "72243e5edbeed9d5439fb4716f9d8f8a44f563869c04300efbfae9c4e7b3ac0b"
+   },
+   "from": "02-themed-stickers/world/comet.png"
+  },
+  "cookie": {
+   "files": {
+    "cookie-128.webp": "a2f93652e793826e7c4007cc09c356bc85c37600738f822b9a4abb1cba542ab6",
+    "cookie-256.webp": "aaa9a7ba200401273900e8205cd0f88b4ea75087c7aeba5a9638b1f34012ec5d",
+    "cookie.webp": "d6eed326e75c17b642a8909016bdcda8303c5bc4d1f367f3e6adf370fa033f9b"
+   },
+   "from": "02-themed-stickers/mischief/cookie.png"
+  },
+  "cool": {
+   "files": {
+    "cool-128.webp": "220e4e22e949c8b0977bb3f7302d949c0950b823ab72010cfd65257ddd157f1f",
+    "cool-256.webp": "bc16e8c91f3264557a78d5bdb26a22ecb78797e56995bb58c405f9a1e45713ef",
+    "cool.webp": "9cfb407ae409e8996fded8636fe3d0e49dfa56e2cae7249a5c9790ea7670b0d2"
+   },
+   "from": "01-app-poses/cool.png",
+   "master_sha256": "6b23e39122b1ca8cc3522a86f634378a0acca3e3a17139e0de642c00ccc7f4d6"
+  },
+  "cozy-hood": {
+   "files": {
+    "cozy-hood-128.webp": "06bcdda86ebdb67cdcca7dde9138c68f5fdee3395755397eebca1f5a5c33d059",
+    "cozy-hood-256.webp": "f8a58a5a9d0618d8592def24658bbcaee53e753ec4eefb4a550fac9fb5fd940f",
+    "cozy-hood.webp": "87035c2d3f5ae73efca248abc145da09b63969e8d444dafffcc7421732924cfb"
+   },
+   "from": "02-themed-stickers/looks/cozy-hood.png"
+  },
+  "deadline": {
+   "files": {
+    "deadline-128.webp": "3b5044c54c2dea4056e90dbe513826b52f0b4c48201fb8db3324241243b1fce0",
+    "deadline-256.webp": "d5e595bebbcbd42e3466cc855939bc28d92b95e2fc42daecb2bdee92704e56f5",
+    "deadline.webp": "f5b4645947896875f84af65073babd73db7c0baa54ed3e98f2363d67450eef17"
+   },
+   "from": "02-themed-stickers/week/deadline.png"
+  },
+  "done": {
+   "files": {
+    "done-128.webp": "29cd9dcc57e99fdf63c5a5f0699e513bf0e5bdae6aa02c6c2286b57c8f9ef414",
+    "done-256.webp": "c2768073d6f2ff7d60bfa3da36388bfe647fdb8a53c1f5431d1ebde445e26abf",
+    "done.webp": "1ab3bb9dacb92aff137c3ce14c1b35f89e106dee8f067e0c781be2361302627a"
+   },
+   "from": "02-themed-stickers/signals/done.png"
+  },
+  "facepalm": {
+   "files": {
+    "facepalm-128.webp": "d4029f55ebf9e91901e15022a7a92c207da283628aa6aade6109f7ad09a7c76f",
+    "facepalm-256.webp": "5ce183143a4958c8a5bff1f7d81015fabc0180c9a1b1cb090bfc964fbb1780a3",
+    "facepalm.webp": "7eafbd726d9f496a34ae3466864d7e731adf26c8fbe40393aa15ec6242027fc0"
+   },
+   "from": "02-themed-stickers/reactions/facepalm.png"
+  },
+  "finished": {
+   "files": {
+    "finished-128.webp": "9dc1cfcc26b47c24c8c38af6ba35eaca21fa5063737ed4fde026ddad34c1ad56",
+    "finished-256.webp": "60c73ecdbec83d111d09d84eda9ff1f326979547f6da2b62b5ea8fc6262d12ae",
+    "finished.webp": "51561f265ab1971ee8df5e9ebdef84495a8a9e70b99ea97d24049d4dc68a62d2"
+   },
+   "from": "02-themed-stickers/week/finished.png"
+  },
+  "friday": {
+   "files": {
+    "friday-128.webp": "57f0ed3879e0d67335efa7696395eb68d31e78bb74f1ff2b0ac6286683a483c2",
+    "friday-256.webp": "a2b24cdef4db9e54e200fbfc969d752cac299a10c09a39bd4eab8840d571ca2f",
+    "friday.webp": "4466baf6a7042ea9ea95ce45cb25978c1ea7821dc25a956519c56180faa57ec5"
+   },
+   "from": "02-themed-stickers/week/friday.png"
+  },
+  "giant-coffee": {
+   "files": {
+    "giant-coffee-128.webp": "9d1962b7787e9edb487784eb4a952f5a360293230e3ab722176b280220988adf",
+    "giant-coffee-256.webp": "01cfc2914ae2888bcc6a8beb4573618d204da878bedd855f66dee108b951e753",
+    "giant-coffee.webp": "08cd1a827abd00f498c42099b45460e59a6aa856b000837f00dcd07920982db3"
+   },
+   "from": "02-themed-stickers/world/giant-coffee.png"
+  },
+  "glass-peek": {
+   "files": {
+    "glass-peek-128.webp": "e7efecb132f97dc9e1181751f26fa5f47863fe91feda8194602e31889bdb5e7f",
+    "glass-peek-256.webp": "3a1800cb7bdc84840577d27401e65edf88a99ec3d52caa888cd469e0b5c16776",
+    "glass-peek.webp": "cf1ad09b382b39fdfd87001773c1da0a4588c13f30e5ce6e12f4d4185ed8b53f"
+   },
+   "from": "02-themed-stickers/positions/glass-peek.png"
+  },
+  "graduation": {
+   "files": {
+    "graduation-128.webp": "a1b771af476361d1e989c6e2971c965ea17b917d698dc1b4f75e764cfa6e7096",
+    "graduation-256.webp": "c4376e67d6185593d2c2f8324b29df70990476ebe81b7c70de5ede7de28e9a63",
+    "graduation.webp": "3773dd4ef98c6048e71cda1caaa6b1b7244dab7e8e122777cf2f9b95586b14b4"
+   },
+   "from": "02-themed-stickers/looks/graduation.png"
+  },
+  "halloween": {
+   "files": {
+    "halloween-128.webp": "87e61f5cc8579795a6432fcac2d5f2a224b6d3a8414583f8d44b4e3b79022c15",
+    "halloween-256.webp": "92c9028f1f4456c6ea973df3d0511965b2e6d90d0813b901d82ad1a7a99ae2e0",
+    "halloween.webp": "ac3b703d30f60e4ddd8e4909e0d1a2ab99c9dfd87fbed554ac48496af3cfeab4"
+   },
+   "from": "02-themed-stickers/seasons/halloween.png"
+  },
+  "headphones": {
+   "files": {
+    "headphones-128.webp": "6860b357a618734fc2635e26448beb30d79c9b01aa93402250e292feb7a9feaf",
+    "headphones-256.webp": "6f62d61db86187f33bd863a31e78b8d5a027d70b0587a2912f503d716119239f",
+    "headphones.webp": "d7cb817bcbc07f5591a510f1f7a17aa68401b8826a4f6d331b5fe9a00c226c4b"
+   },
+   "from": "02-themed-stickers/focus/headphones.png"
+  },
+  "heart-eyes": {
+   "files": {
+    "heart-eyes-128.webp": "9a7a35f07b6a1b63c8a82476995e6c6fdf6e5172ba60e5c99fb6bb623d135fe5",
+    "heart-eyes-256.webp": "b106b2353341cd04a880c5a88915bbff00e9611c2910737efd0da742b3fd8ac0",
+    "heart-eyes.webp": "cdd4b7246e58e07b8ff11503ed16fd351d9853565331cd191ab974167e240971"
+   },
+   "from": "02-themed-stickers/reactions/heart-eyes.png"
+  },
+  "heart-hands": {
+   "files": {
+    "heart-hands-128.webp": "022246909abcd15ddfb528a34d03116b6dd4655f39e0c270919521a6008fcf26",
+    "heart-hands-256.webp": "9895b49d76089a303979d7efbf781531ac7948d6f28bb058b29523ad477ac6fd",
+    "heart-hands.webp": "7cd4b9c32c793943f45ef6716b9391d304b540c1ac7e28fcbb412d8c0faf3682"
+   },
+   "from": "02-themed-stickers/pairs/heart-hands.png"
+  },
+  "hidden-orb": {
+   "files": {
+    "hidden-orb-128.webp": "0b1ca05127701dc2df5a001de54a95e2634731d1138febc801beab9ce1312ca8",
+    "hidden-orb-256.webp": "ccebd2c62edede1c34de8b91e125a130c4b5caab483aa3f7bdd122af73d1dbc1",
+    "hidden-orb.webp": "c4180f9fbf7abd3e63de2032340745946f16ce46dead8d41f4b01f9afbf2907f"
+   },
+   "from": "02-themed-stickers/mischief/hidden-orb.png"
+  },
+  "holiday-gift": {
+   "files": {
+    "holiday-gift-128.webp": "842a785f25c5319fda04bbf9e9cbf1a79e9933243ef4152545872e8ef589c52e",
+    "holiday-gift-256.webp": "b960fc8d2ea4d58bd2bce377203364dae86df0895cb90ba7cad0513c4e431c9d",
+    "holiday-gift.webp": "31eb6481af868bd41b5a1ed4284991fb2886a2b4cabbc7b890017744293d2e5f"
+   },
+   "from": "02-themed-stickers/seasons/holiday-gift.png"
+  },
+  "hug": {
+   "files": {
+    "hug-128.webp": "1f7f03c9df67154771ed5ea3867513cc6ae5eab3da035da8bb85abfa997e38c6",
+    "hug-256.webp": "30ae0f029dee88570528e2c84ba7a17bc813c315c9676bbdfce7c3d94ee3b04d",
+    "hug.webp": "193a6d19409b2494339bd0d948bf8bace71606e95d054768aa5c03592335e6d8"
+   },
+   "from": "01-app-poses/hug.png",
+   "master_sha256": "9bf19d73531b7f22e17ad42a032000726d7e019d96167c39417b5996066330ca"
+  },
+  "idea": {
+   "files": {
+    "idea-128.webp": "0bbb8615c78874b54d7f8415cf2b0095b314fcce90ce6f35f0b88269e54ace50",
+    "idea-256.webp": "b5c4ed73b3a0c64ca9fb451c90c642410dee6773d47a1766f0265b004f82b634",
+    "idea.webp": "5a1298a3ab0cdb9bb90909812d27d64c20f58450aa5c7590a0981c8fe714a571"
+   },
+   "from": "02-themed-stickers/signals/idea.png"
+  },
+  "inspect": {
+   "files": {
+    "inspect-128.webp": "c237829e40a16c28c02efb57c5e87796520299e8df1918900724f46d2e6b5bc9",
+    "inspect-256.webp": "76e2f9ade110178c5de5cec07ae73813f5dd77d8351198d81c2599261f90477f",
+    "inspect.webp": "9399392341841b88429aa78b2788497112d94c15f3633977eb237ce5a4acdef1"
+   },
+   "from": "02-themed-stickers/focus/inspect.png"
+  },
+  "juggling": {
+   "files": {
+    "juggling-128.webp": "b3ad2a9826d0c9a624afd96e3c06c2cb2b1516b77a5f954d6e79cb44f23b98e2",
+    "juggling-256.webp": "71033c84240f86830809a053b4070916e6f05f1eb184341514d139c089aef24d",
+    "juggling.webp": "91bccbf1de05c4be4c95f95652669574d2d9b5ed4f3481183d868a57f42da298"
+   },
+   "from": "02-themed-stickers/office/juggling.png"
+  },
+  "laugh": {
+   "files": {
+    "laugh-128.webp": "c9cc83f1de4796a354c1481164320f9d9b681454602d98180a31932eb859e16b",
+    "laugh-256.webp": "c3e7ba98806b8afe4659927b8f40ad094d6d9b2065a3b7dfb02fb7614efae183",
+    "laugh.webp": "81fc796dfd28db67a0f5f42dcf82bbb80f6d8c3ade76789c80d91c1d3723270b"
+   },
+   "from": "01-app-poses/laugh.png",
+   "master_sha256": "02cad0dacf9beb9ae5de455b8489103a64c6d05b10935ddc9747dbc4350c0364"
+  },
+  "lift": {
+   "files": {
+    "lift-128.webp": "01755af092c5997e5800248cea61ca0d6d3c8a56fa869a5061d037f1802fd496",
+    "lift-256.webp": "fd1465d5e5314191391d973b6f6c0e0f2671ff7394a8c2750227873638c9d7af",
+    "lift.webp": "30a480f906e19d06269e53c5b4e1fb04cac64f89793e644ce6d8144b2bd1de27"
+   },
+   "from": "02-themed-stickers/celebrations/lift.png"
+  },
+  "love": {
+   "files": {
+    "love-128.webp": "de62961dccb679d5a3df6630491d088c9639b25b9e99f626b48b0109f37dac32",
+    "love-256.webp": "33276fcc695a835d679cfac4f8f6367ac5c5526ee873f84a31812f07352d83f6",
+    "love.webp": "ef4f1127aea9ed693c3f169a6d2daa3ee9b7a3c6a7f8fc895a73c40ecf719861"
+   },
+   "from": "01-app-poses/love.png",
+   "master_sha256": "8b7db547cb135c751eb460357e2cdab01316d706f931f37c4f054edf351437e8"
+  },
+  "meeting-idea": {
+   "files": {
+    "meeting-idea-128.webp": "7dd9a95be8924646bfa19af1bd5c7126c1c59417fe3eb9e2574e951a53b4fb62",
+    "meeting-idea-256.webp": "7005c5d28dfaeff7c0cfbd44913f0bb2028f0421f452c108605cc2e91beaa419",
+    "meeting-idea.webp": "0ce98c2706deb6884b89ec6f157d0b61142b433c9ce5e3f09cf9a780675d053e"
+   },
+   "from": "02-themed-stickers/office/meeting-idea.png"
+  },
+  "monday": {
+   "files": {
+    "monday-128.webp": "47d277e103a8f78d753a9f4cb8a6e68c3bcb866fdbaee42d86948cfc59737706",
+    "monday-256.webp": "85b5b733f3678b00c73d8f9c7a29390ff05a095653ca6992961d1fa8cccae25a",
+    "monday.webp": "4441990b6cb8772ebd1527750633b71c360fc663bb7a17ef08c35ac03cf339e7"
+   },
+   "from": "02-themed-stickers/week/monday.png"
+  },
+  "okay": {
+   "files": {
+    "okay-128.webp": "cdf2b6e34dfce575ea3c358a116491409c7fdc7aa2a63bfcfa9cd3f9484dc8a5",
+    "okay-256.webp": "921f10d7f9109460e4e046f035c6b3b232f7da18b036af9bdc23e34b2d8dc03f",
+    "okay.webp": "1dab150d69d428b2dcfce7d81b090604ab1451a501eeb55c6d29062f35b5396f"
+   },
+   "from": "02-themed-stickers/signals/okay.png"
+  },
+  "paperwork": {
+   "files": {
+    "paperwork-128.webp": "10d45886cbbd40a94b91f54535c3ae532d29d4db6eaddf9361453e15928cb017",
+    "paperwork-256.webp": "34c0951759244521b3135f90e71331aa29bb1bf26e8f1dfed45aeed8be25929f",
+    "paperwork.webp": "89e8ee8150b313c2538ff4e61a45e6ad36adb4876061c0cbf0b2fdb6eb28833d"
+   },
+   "from": "02-themed-stickers/office/paperwork.png"
+  },
+  "party": {
+   "files": {
+    "party-128.webp": "2e3ab509b1416f5ba2b22773ae054a1c119f7b8dc906601192e957705b6fe065",
+    "party-256.webp": "5dd4d8ad356d5a3282613ee03c66fed378a938701658431cbb313522911f70c2",
+    "party.webp": "966d49ea069c6b0bd95eec0f56646517b2cac825c76e4a784308ad96a55e46e0"
+   },
+   "from": "01-app-poses/party.png",
+   "master_sha256": "eaf85fb2e45951d72313fbe430aedff466784ca2c2510853ce73c1564a95e172"
+  },
+  "party-hat": {
+   "files": {
+    "party-hat-128.webp": "049058501bf08df8b98865c6ea5992e866f08908090181453df277e7ef9389d5",
+    "party-hat-256.webp": "9d552feedbafaa4c4005209ed8bad6c8514efa04553854c1cfe40abaf4d155b4",
+    "party-hat.webp": "02506ae24bbef38b810cd4c1e8623dc0de30084d15d69e54c3ba5a3aa5429fdd"
+   },
+   "from": "02-themed-stickers/looks/party-hat.png"
+  },
+  "party-popper": {
+   "files": {
+    "party-popper-128.webp": "1f8d608c9fa8de06c9706ab26eede622a92e2fb6718e827120ecd382f358ff4c",
+    "party-popper-256.webp": "1ac8175da5a66795dd3a6f96328a929631dadf8ed28405c017a5c6895d490359",
+    "party-popper.webp": "c3c4ec58fe88eac2af45ac86067f9ab1f9bcaa4e652994df7a98bebcedb76042"
+   },
+   "from": "02-themed-stickers/celebrations/party-popper.png"
+  },
+  "peace": {
+   "files": {
+    "peace-128.webp": "f187a54d3d7aedba127bf1f160b8a9c45743efd9df01a73ba057bc0116c4e12f",
+    "peace-256.webp": "12e839a6c1d6f4253e3a7432cd234fa5a7c569183c76b741fe511d44c3cc7961",
+    "peace.webp": "6a8a3fb6e7eb18e86a95ef05689249803e1a827d6ce456ff1e3cfc30bc7ce87d"
+   },
+   "from": "02-themed-stickers/comfort/peace.png"
+  },
+  "peek-orb": {
+   "files": {
+    "peek-orb-128.webp": "37f65fcb4900f4a61347258bc59fd80a9aee9646b81bffd6dff2131cc035ca0a",
+    "peek-orb-256.webp": "b09037a2f81edba4d4f760ed1cb1371f449bc487dff00622265d8856553a2aee",
+    "peek-orb.webp": "0154bb2f114d5d38f5a8722d21f58d5f7165288c2c792f33bbea35687c864426"
+   },
+   "from": "02-themed-stickers/mischief/peek-orb.png"
+  },
+  "phone": {
+   "files": {
+    "phone-128.webp": "7d1452d3475f88200a9bc4c000da18b8dd6349f4c089df54e49e7404899075e8",
+    "phone-256.webp": "eeb323620672af2c8dbb78515b45a25ff300b6dd45cae7e83e301be1d03d49fd",
+    "phone.webp": "1a17b1e7828b428a22e2aaeb6ed545956b38ec493d20e630f8f1642f623f8b2e"
+   },
+   "from": "02-themed-stickers/pairs/phone.png"
+  },
+  "piggyback": {
+   "files": {
+    "piggyback-128.webp": "63fb449c421923d9fe4f27dae95760112780d07f758ded937d52a909d53394f3",
+    "piggyback-256.webp": "c8c8a4ddf431c2dc1e870e4ad43b3aef69ed56ddc9c94e9664e753352df98a2f",
+    "piggyback.webp": "e554302a5988d5866fc3ee34633f8c102ac5f498d2b6e40b47ed152f881887e8"
+   },
+   "from": "02-themed-stickers/pairs/piggyback.png"
+  },
+  "planning": {
+   "files": {
+    "planning-128.webp": "8ad3d0544152317e1d8d5ab3530faefc5204bc38e645b56da98159e83dcdbd53",
+    "planning-256.webp": "3d57bfe61ee40f7a27c11b4c2771d3c4b2a0de2e249fa0b3c0319165a5a90e0b",
+    "planning.webp": "d951aebc574b3c8342ef579302f8a4e30c0f41547275d6c53a0d3ddbcb3f4fa3"
+   },
+   "from": "02-themed-stickers/focus/planning.png"
+  },
+  "reach": {
+   "files": {
+    "reach-128.webp": "a5a08d0e14352e4b0b511064958eea5569afed8185d869eee26831c258f075ce",
+    "reach-256.webp": "da235aa3efc140bfc910af9bc8d4713dadeec4ddf4bcc6e93db6bd9d4cb58b24",
+    "reach.webp": "e38ed1a48f9a2f80e145e4fa73799d9b0cede10d4a4808c3815701429f91c9d9"
+   },
+   "from": "02-themed-stickers/world/reach.png"
+  },
+  "reading": {
+   "files": {
+    "reading-128.webp": "eced96f36ede3e516c365d62c5f8ef31d6fe632e6b93917007b10db240f21d0a",
+    "reading-256.webp": "4041d5de345dae9088a633c46f8361fd659953924def9d1db6fabd38f69c87c2",
+    "reading.webp": "6554f68813c6ad797673e3aa8263bcd4d8321b28520aa1435622a3e4b10673a6"
+   },
+   "from": "02-themed-stickers/focus/reading.png"
+  },
+  "reassurance": {
+   "files": {
+    "reassurance-128.webp": "db621de064a938cc63924cd420bc58d6ea55d48cf5485a76108e9e26701b3605",
+    "reassurance-256.webp": "bbb6a3d63bac23be8e0d857edb9225c050ad58044890e1977c87ae6d6039206f",
+    "reassurance.webp": "a93a2f689d75fce79b1cb0c0eb3eef91fe8835af6d62bf47faad0f236d8e34e0"
+   },
+   "from": "02-themed-stickers/comfort/reassurance.png"
+  },
+  "sad": {
+   "files": {
+    "sad-128.webp": "abc589a210986ae5aff3859c6bda3ad7e39477b9977a47c8bf8e0ead40220e4c",
+    "sad-256.webp": "62646f2951d31f65012bfe22aac452bc0247e38c827dc2aa4aa97952d4b5279c",
+    "sad.webp": "752443daa8041e34e90a07597f282af36ec3d2840259d7577ce4e83c79bae75c"
+   },
+   "from": "01-app-poses/sad.png",
+   "master_sha256": "5d6ff3a2a5a332435b3f7c5024a998445720be3b2bf800510d2ddcf0ac16eb7e"
+  },
+  "shh": {
+   "files": {
+    "shh-128.webp": "bab98146e254d5ef72f885e0aa01996533b4c95211fbcf84ae958ea00c342223",
+    "shh-256.webp": "a69a6d68a507454ac81f9e6165c2c385392ae0e75b6cff73a08382708127977b",
+    "shh.webp": "253cbb8e62f22fda131af0963a5430d99b9f4af6808ae936d543e6675329dc65"
+   },
+   "from": "02-themed-stickers/mischief/shh.png"
+  },
+  "shrug": {
+   "files": {
+    "shrug-128.webp": "248f5be75f50068f9091d029a31a2b8ad58ce386c4a24845f1d0f882ef5a2b16",
+    "shrug-256.webp": "9e221cbe0088f9b24460c68a65792919ae6baf5ca6c915ba79fb0756e1f2f6d5",
+    "shrug.webp": "3493feac4e3f99abb0d987837f0040ac367aa49b5dd2f9b36faeb41f0c751d4c"
+   },
+   "from": "02-themed-stickers/reactions/shrug.png"
+  },
+  "sleep": {
+   "files": {
+    "sleep-128.webp": "fa1f83b44a887df2d16b215a5e3090e3f742f9516affe4ab5a609bcfef375758",
+    "sleep-256.webp": "32f284a3d579da7f5bccef4fbad894b974c41ec9d37d97ac8200053f0dab8b79",
+    "sleep.webp": "a48232612114e0eb28f1f41f25170c42dfb5bd56e8dd61f2c098239a18294df0"
+   },
+   "from": "01-app-poses/sleep.png",
+   "master_sha256": "ee1d3de2d25613fb39061c81462c47a9b357d9f2c6ab11acd3e70e8dde36d18a"
+  },
+  "starfish": {
+   "files": {
+    "starfish-128.webp": "e10c062de84c9ef6192a72c0447b7115ee84fa38380e00e9c8a04dc47a823254",
+    "starfish-256.webp": "6cb8fc9a18f37bac78eda8302a0700ff5d99d45dc7ae928a58dca553e37ef609",
+    "starfish.webp": "e510bf3d9ead515305448305adcfd3360c1de2b598959543f815dd14aa787ad6"
+   },
+   "from": "02-themed-stickers/positions/starfish.png"
+  },
+  "summer": {
+   "files": {
+    "summer-128.webp": "34fbd0aced8a1908b454460cb4ca464ce72eac56721b09e86497ee90d630118c",
+    "summer-256.webp": "b99017b35caf48a8b82979e1f3a7f45c6bb2ca59935d3c4387af2be05dfbac6e",
+    "summer.webp": "3508cffc19d94668aa3d248e5a40a17981abc377e73b7a79cfc7b6cf231b22b8"
+   },
+   "from": "02-themed-stickers/seasons/summer.png"
+  },
+  "think": {
+   "files": {
+    "think-128.webp": "b34a8fedec1bae8e0ea790a4dc3262bfbcfee4a901bbed8b1e1d9792465eb181",
+    "think-256.webp": "76e0eb6078b537afd3fdc4370b5dc8dff9dcd38477bdc98b50af7aa2ca0b80b6",
+    "think.webp": "beb9f904faaac20d65f59fdc2776527fd614242137e019205eebad422ae7f8df"
+   },
+   "from": "01-app-poses/think.png",
+   "master_sha256": "09eb9c45812582073173a0b666a94f8e318c226b16fb7f0bfbc4c84f6c9435bc"
+  },
+  "thumbs": {
+   "files": {
+    "thumbs-128.webp": "eaff26624385ac32cd26ec14e1efe8e60c5add8c97d90ef192b8871a26fba8ac",
+    "thumbs-256.webp": "37c67a1b5b5e46132063ab50e07f48a43c758d981377c7437ef70e5cf44fd0af",
+    "thumbs.webp": "d930ad1e46cb00e559ecd75a7045a7430a583ed80ebfe58e676660212bb8033d"
+   },
+   "from": "01-app-poses/thumbs.png",
+   "master_sha256": "83429142ecaf43f87b40c184e9bbbcc77ba7e40d180d7fd9858c0a5ef3f5b2d2"
+  },
+  "typing": {
+   "files": {
+    "typing-128.webp": "969d36d7a5d7a03713b4f082584b0de1f525961c77fbd50fa76095788ac8a140",
+    "typing-256.webp": "2aa4619c5125d9ac94db698887388fbe4cef214a60be110974bb387e92d04b15",
+    "typing.webp": "487729b9ab5b829f86c5b2451ee057c6148c21002865e843561a9a48c2dbc956"
+   },
+   "from": "02-themed-stickers/office/typing.png"
+  },
+  "umbrella": {
+   "files": {
+    "umbrella-128.webp": "2643cb713d19774dc33bc2420323625e999d09858cb8929a635c817edc0d0003",
+    "umbrella-256.webp": "de0166f8e0160a41d78273941cb7590bb726573e7fa14f8137dfea1d17b3cd08",
+    "umbrella.webp": "ac9a0d276404c1caf31fc9f6fd04cb98ee595c0c1fcbf82bd63fc42283afadab"
+   },
+   "from": "02-themed-stickers/comfort/umbrella.png"
+  },
+  "upside-down": {
+   "files": {
+    "upside-down-128.webp": "5fe3877a05f1ee2286f692038b4d52ad6ae1d2b3916613f800e25b8266fde3d5",
+    "upside-down-256.webp": "6b57211f0bd68968f925d7d5c98cca9f065355d8aa57bba485a11944275d9d6a",
+    "upside-down.webp": "10d0a39f8ce13963e6c68fc0324112eb59fa6b10689e4746a96a4fe2555f653e"
+   },
+   "from": "02-themed-stickers/positions/upside-down.png"
+  },
+  "veil-sail": {
+   "files": {
+    "veil-sail-128.webp": "b5522043ffc986e8056353ba99a7f185baaf39fb44a4c7aafb3511ebe90e3ba8",
+    "veil-sail-256.webp": "e9e65bfb2ab15d19f8aafab8b06fcee4f93e2fc1fd4ffa87e8d5cd195de20c2f",
+    "veil-sail.webp": "3b592e1b2fe9c22205d1eac3e0e4e08730b8267c1c242ded2bfeb48d07873e50"
+   },
+   "from": "02-themed-stickers/world/veil-sail.png"
+  },
+  "wave": {
+   "files": {
+    "wave-128.webp": "839a174c9b63732053585f052b2aaecfb565cc67ce186d77ed0e55e0e9c48b3e",
+    "wave-256.webp": "16a0c5627c3a5c0c0e091d989eebea39e393fc0b409b427ef893a5c9368ced7b",
+    "wave.webp": "60edbbcee36d76aaf1c83ba76647cb3774975263bb76762b098f59ea61f6b1fd"
+   },
+   "from": "01-app-poses/wave.png",
+   "master_sha256": "2d3c9e1dcaa0cb517c1963167713d8d0c04a633f7a748a4c18a39a9e43651b3d"
+  },
+  "winter": {
+   "files": {
+    "winter-128.webp": "064927644d30c9f5b4e9fe50436040161cb0e6124723869c97f60c4ae7d3d62d",
+    "winter-256.webp": "824b88cbc050c4f763b8bea6028030cd579c22f98734dd1432f931654f6485d0",
+    "winter.webp": "7ea9bdc9e347d0d05bd0e93c4cd9896809d2ecbf4537053cf227bdeee5e5549e"
+   },
+   "from": "02-themed-stickers/seasons/winter.png"
+  },
+  "winter-knit": {
+   "files": {
+    "winter-knit-128.webp": "e92d3213d927ba9fde48de23e50756887e7aa3e7d31ae70ab951a451fb4c3f70",
+    "winter-knit-256.webp": "2cce34c60dcc85be505e54053570e5ba4127266c144ed6e1b79b4d8a2fabbcf3",
+    "winter-knit.webp": "05656d2ec9c1ccff1c00e17ecbab14ffc71c9210d642b844e868abceb9065b77"
+   },
+   "from": "02-themed-stickers/looks/winter-knit.png"
+  },
+  "wow": {
+   "files": {
+    "wow-128.webp": "f6be1177b81135804646109d2ff4c81d271b67e479c37bec28e19f3183526660",
+    "wow-256.webp": "0808fc03f39fbb4a6e1f8c4d0a95b534d744168750ac5482da9a10d9d197cec6",
+    "wow.webp": "ece2cf908b0e73ddad7a2a05ac559964996775a688d4e26a1aa756dd14ead03e"
+   },
+   "from": "01-app-poses/wow.png",
+   "master_sha256": "89065a9c9cd2c284884f459ef37b9b499818ddc846b4577dafb2c00285bacaa9"
+  },
+  "you": {
+   "files": {
+    "you-128.webp": "54af13b068d1a0c24c7d5b3b7ea9940475fd77c3764b09226687c97a50623702",
+    "you-256.webp": "46e8af9f36b06c123f946ce03cd54364f2c23d4160b6f2f4050db66888ecf58a",
+    "you.webp": "9861aa59f94476688942a88a2e250ee9b3ba469958f25eaa57494134fe86d634"
+   },
+   "from": "02-themed-stickers/reactions/you.png"
+  }
+ },
+ "what": "The sticker cuts the app serves, cut from Dove's HD sticker pack; nothing was repainted. The README beside this folder tells how each one was cut."
+}

@@ -1,15 +1,24 @@
 {
-  "name": "The BriteSide",
+  "id": "/",
+  "name": "BriteSide",
   "short_name": "BriteSide",
-  "description": "BriteCo's internal social platform.",
+  "description": "BriteCo's internal social platform: the feed, groups, events and messages.",
+  "lang": "en-US",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#F7FAFC",
   "theme_color": "#F7FAFC",
+  "categories": ["business", "social", "productivity"],
   "icons": [
     { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/static/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/static/screenshots/feed-narrow.png", "sizes": "1080x2340", "type": "image/png", "form_factor": "narrow", "label": "The feed" },
+    { "src": "/static/screenshots/messages-narrow.png", "sizes": "1080x2340", "type": "image/png", "form_factor": "narrow", "label": "Messages" },
+    { "src": "/static/screenshots/feed-wide.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "The feed on a computer" }
   ]
 }

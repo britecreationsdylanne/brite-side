@@ -1,3 +1,51 @@
+# Local-dev only, never set here: BRITESIDE_DEV_USE_CLOUD (D78-2079),
+# DEV_LAN and BRITESIDE_DEV_STORAGE (REL-DEV: phone testing on the Wi-Fi, and
+# the dev server's own file storage), read only when DEV_AUTH_MODE=true, and
+# BRITESIDE_SUPERVISED (D78-2083; the dev supervisor's own marker). Production
+# runs gunicorn with DEV_AUTH_MODE=false.
+# Optional env not wired here yet: CALENDAR_FEED_KEY (D36-09; STATIC-WALL: a
+# long random value) switches on calendar subscriptions, each person's own link
+# readable by Google Calendar while they are on the roster and active; add it to the
+# --update-env-vars list as one more ##CALENDAR_FEED_KEY=${_CALENDAR_FEED_KEY}
+# pair when calendar subscriptions should work in production.
+# The rest of the environment the code reads and this deploy does not set
+# (D78-1981: every variable is named here or in --update-env-vars, so a new
+# one is a decision, never an accident; each default is in .env.example):
+# - Optional integrations, set on the Cloud Run service when wanted:
+#   SLACK_BOT_TOKEN, TENOR_API_KEY, ASSEMBLY_API_KEY, ASSEMBLY_API_BASE,
+#   CLICKUP_API_KEY, GOOGLE_SERVICE_ACCOUNT_JSON, BRITESIDE_CALENDAR_ID,
+#   DRIVE_FOLDER_ID, FEATURED_FEEDS, BRITESIDE_DRIVE_ID (D79-13: the shared
+#   drive that holds the event photo folders; the service's own identity
+#   signs in to Drive, so no key file is needed for it; Cloud Scheduler
+#   calls POST /api/jobs/drive-sync every minute with the JOB_SECRET),
+#   YOUTUBE_API_KEY, PODCASTINDEX_API_KEY and PODCASTINDEX_API_SECRET
+#   (FEED-LIVE: free keys that switch on two more featured searches). The
+#   featured sources need no variable (FEATURED_FEEDS blank follows the
+#   features of BriteCo across the web, never brite.co itself nor
+#   BriteCo's own social media accounts); Cloud Scheduler calls POST
+#   /api/jobs/featured-sync every minute with the JOB_SECRET, and a feed
+#   that names a public WebSub hub pushes once PUBLIC_BASE_URL is set.
+# - Settings that keep their defaults unless changed on the service:
+#   NEWSLETTER_DOMAINS, SUGGESTION_ROUTES, BQ_PROJECT, BQ_DATASET,
+#   SYNC_MAX_DEACTIVATION_PCT, SESSION_MAX_DAYS (D78-2991: optional, how
+#   many days a sign-in lasts before Google is asked again; 60 unless set,
+#   from 1 to 365), GOOGLE_HOSTED_DOMAIN (SEC-2: the Workspace domain a
+#   sign-in must belong to by Google's hd claim; brite.co unless set, so set
+#   it if BriteCo's Workspace is registered under another domain, or nobody
+#   can sign in), RATE_LIMIT_PROXY_HOPS (SEC-2: 1 unless set; 2 behind a
+#   Google load balancer). No bucket of BriteSide's is public (MEDIA-WALL):
+#   the app reads its files with its own service account and shows them to
+#   signed-in people only, so no role for the public is set anywhere.
+# - Set on the service once its address is known: PUBLIC_BASE_URL (SEC-3,
+#   security.md D5: the service's one public https origin, so no request
+#   header steers a sign-in or calendar link; blank keeps the old behaviour
+#   with a [WARN] in the log, a malformed value refuses the boot). Kept out
+#   of --update-env-vars so a deploy never blanks the value set by hand.
+# - Set by Cloud Run itself, never by hand: K_SERVICE on a service and
+#   CLOUD_RUN_JOB on a job (D78-2989: how the boot refusals know they run live).
+# - Local development only, never set in production: DEV_AUTH_NAME,
+#   DEV_AUTH_EMAIL, FLASK_DEBUG, LAN_HTTPS_PORT (D79-49: the local server's
+#   secure address for phone installs; Cloud Run serves HTTPS itself).
 steps:
   - name: 'gcr.io/cloud-builders/docker'
     args: ['build', '-t', 'gcr.io/$PROJECT_ID/the-briteside', '.']
@@ -18,19 +66,41 @@ steps:
       - '--platform'
       - 'managed'
       - '--allow-unauthenticated'
-      # The app imports ~600KB of Python; on throttled post-probe CPU a cold
-      # worker needs ~2 min. The HTTP probe keeps startup CPU boosted until
-      # the app truly answers, and min-instances=1 keeps one warm so users
-      # and deploys never hit the cold-start window (Sep 2026 incident).
-      - '--startup-probe=httpGet.path=/health,initialDelaySeconds=5,periodSeconds=5,timeoutSeconds=4,failureThreshold=48'
-      - '--min-instances=1'
-      - '--set-env-vars=ANTHROPIC_API_KEY=${_ANTHROPIC_API_KEY},SENDGRID_API_KEY=${_SENDGRID_API_KEY},SENDGRID_FROM_EMAIL=${_SENDGRID_FROM_EMAIL},SENDGRID_FROM_NAME=${_SENDGRID_FROM_NAME},GOOGLE_CLIENT_ID=${_GOOGLE_CLIENT_ID},GOOGLE_CLIENT_SECRET=${_GOOGLE_CLIENT_SECRET},FLASK_SECRET_KEY=${_FLASK_SECRET_KEY},SLACK_WEBHOOK_URL=${_SLACK_WEBHOOK_URL},JOB_SECRET=${_JOB_SECRET},EDITOR_EMAILS=${_EDITOR_EMAILS},GCS_MEDIA_BUCKET=${_GCS_MEDIA_BUCKET},DEV_AUTH_MODE=false'
+      # The service's memory (D84-22, the D84-B1 security review's F7): 2 GiB, twice what D84-22 first named, by the
+      # requirement of 2026-11-21.
+      # OpenCV loads in each of the two gunicorn workers and a video's face scan runs in a child process held to 768 MB,
+      # one video at a time on a server. Measured in the built image on 2026-11-28 (D84-IMAGE: Linux on arm64, where
+      # Cloud Build makes amd64; the image's own command, 1 vCPU, /tmp in memory, the face finder's bounded worst case
+      # for 180 s): with half of it the kernel killed 16 workers and 323 of 414 uploads were cut off. 2 GiB holds only
+      # with the Dockerfile's MALLOC_ARENA_MAX=2: without it 3 workers were killed for memory and 38 of 322 uploads were
+      # cut off; with it none and none, no worker over 1,028 MiB and 1,894 of the 2,048 MiB held at the worst moment,
+      # 154 MiB (7.5 percent) to spare with no video being scanned just then. A scan's own 353 to 452 MiB comes on top,
+      # and D84-22 holds what is still owed for it. Never lower this number, or drop that line, on its own. A video
+      # under scan (50 MB at most) waits in /tmp while its child reads it, and a file in /tmp on Cloud Run is memory
+      # too. Cloud Run's default of 1 vCPU allows up to 4 GiB, so the deploy sets no --cpu, and the service never runs
+      # at Cloud Run's default 512 MiB.
+      - '--memory=2Gi'
+      # REL-LOCK: gcloud splits --update-env-vars at every comma unless the value starts with ^DELIM^, and
+      # EDITOR_EMAILS is a comma-separated list, so the pairs are separated by ## instead (gcloud topic
+      # escaping): _EDITOR_EMAILS may name several editors. A variable added here is one more ##NAME=${_NAME}.
+      - '--update-env-vars=^##^ANTHROPIC_API_KEY=${_ANTHROPIC_API_KEY}##SENDGRID_API_KEY=${_SENDGRID_API_KEY}##SENDGRID_FROM_EMAIL=${_SENDGRID_FROM_EMAIL}##SENDGRID_FROM_NAME=${_SENDGRID_FROM_NAME}##GOOGLE_CLIENT_ID=${_GOOGLE_CLIENT_ID}##GOOGLE_CLIENT_SECRET=${_GOOGLE_CLIENT_SECRET}##FLASK_SECRET_KEY=${_FLASK_SECRET_KEY}##SLACK_WEBHOOK_URL=${_SLACK_WEBHOOK_URL}##JOB_SECRET=${_JOB_SECRET}##EDITOR_EMAILS=${_EDITOR_EMAILS}##GCS_MEDIA_BUCKET=${_GCS_MEDIA_BUCKET}##DEV_AUTH_MODE=false'
 
 images:
   - 'gcr.io/$PROJECT_ID/the-briteside'
 
 # New substitutions default to empty so the build still succeeds before they are
 # configured on the trigger; set real values on the Cloud Build trigger.
+# D78-2989 (SEC-1): _FLASK_SECRET_KEY and _JOB_SECRET are REQUIRED, and
+# _FLASK_SECRET_KEY is at least 32 characters (secrets.token_hex(32)). A revision
+# with FLASK_SECRET_KEY or JOB_SECRET blank, a shorter FLASK_SECRET_KEY (or
+# DEV_AUTH_MODE=true) refuses to start and says why in its log ("[FATAL] BriteSide refuses to
+# start: ..."). REL-LOCK: gunicorn's master refuses before it opens the port (gunicorn.conf.py),
+# so such a revision never passes Cloud Run's startup check (a connection to the port): the deploy
+# fails and the old revision keeps serving. Any other failure, an error in the code, can still pass
+# that check, so every deploy is followed by the check in MANUAL 4.7 and, when it fails, by
+# gcloud run services update-traffic the-briteside --region us-central1 --to-revisions=PREVIOUS=100
+# (PREVIOUS: the revision before, from gcloud run revisions list --service the-briteside).
+# _JOB_SECRET's empty default below only lets the build itself run.
 substitutions:
   _SLACK_WEBHOOK_URL: ""
   _JOB_SECRET: ""

@@ -57,7 +57,33 @@ local-only/**/*.mov
 local-only/**/*.mp4
 local-only/.venv/
 local-only/.devdata-*.json
+# the deck's share zip: remade by every build (tools/build-allhands.py)
+local-only/all-hands/*.zip
+local-only/all-hands/BriteSide All Hands/
 
 # dev-only artifacts
 local-only/.dev-secret
+# D79-49: the secure local address's private CA and server certificate, made by
+# each computer for itself (backend/lan_tls.py); the keys never leave this folder
+.lan-ca/
 local-only/.devdata-*.json*
+# the smoke suite's record of its last clean run, read by doccheck check 3 (D78-1989)
+local-only/tests/.last-smoke.json
+
+# Build artifacts, rebuilt from their sources and never committed (D78-2455): build-manual.py
+# writes MANUAL.html from MANUAL.md and the manual screenshots, presentation.py writes the
+# gallery captures, and the zip ships both from disk. The gallery page
+# (local-only/presentation/index.html), the 16 manual screenshots and the all-hands frozen
+# captures (local-only/all-hands/assets/) stay tracked.
+local-only/MANUAL.html
+local-only/presentation/*.png
+local-only/presentation/*.gif
+
+# The standing team (D78-2477, D78-2478): the definitions local-only/tools/build-agents.py generates
+# from local-only/qa/team.json, the predecessors its --prune moves aside, and each role's memory;
+# never committed, so a fresh clone never reads them as untracked files no role owns (check 28)
+.claude/agents/
+.claude/agents-retired/
+.claude/agent-memory-local/
+# The image tool's outputs (D83): working input, never committed; the cuts the app uses live under static/
+local-only/review-inputs/ArtistBuilds/

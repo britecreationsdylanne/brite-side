@@ -14,6 +14,11 @@ class ClaudeClient:
     def __init__(self, api_key=None):
         """Initialize Claude client"""
         self.api_key = api_key or os.getenv('ANTHROPIC_API_KEY')
+        # A placeholder-shaped value (the .env.example scaffold, anything
+        # carrying '...') is NOT a credential - treat it as absent so a
+        # receiver's verbatim .env keeps the honest 503s (D30-R1).
+        if self.api_key and '...' in self.api_key:
+            self.api_key = None
         if not self.api_key:
             raise ValueError("ANTHROPIC_API_KEY not found in environment")
 
@@ -39,7 +44,7 @@ class ClaudeClient:
             system_prompt: System instructions
             temperature: Creativity (0-1)
             max_tokens: Max response length
-            model: Model to use (defaults to claude-3-5-sonnet)
+            model: Model to use (defaults to self.default_model)
 
         Returns:
             dict with content, model, tokens, cost_estimate, latency_ms
@@ -63,7 +68,7 @@ class ClaudeClient:
         end_time = time.time()
         latency_ms = int((end_time - start_time) * 1000)
 
-        # Extract content — guard against refusals (stop_reason 'refusal' can come
+        # Extract content - guard against refusals (stop_reason 'refusal' can come
         # back with an empty content array) and non-text leading blocks, so we
         # never IndexError on response.content[0].
         if getattr(response, 'stop_reason', None) == 'refusal':

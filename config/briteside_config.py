@@ -1,5 +1,5 @@
 """
-The BriteSide - Internal Monthly Newsletter Configuration
+BriteSide - Internal Monthly Newsletter Configuration
 Employee data, system prompts, and template settings.
 """
 
@@ -8,29 +8,27 @@ Employee data, system prompts, and template settings.
 # Updated from master spreadsheet 2026-02-20
 # ──────────────────────────────────────────
 
-CONFIG_EMPLOYEES_VERSION = 2
-
 EMPLOYEES = [
     {"name": "Alexia Trejo", "email": "alexia.trejo@brite.co", "birthday_month": 4, "birthday_day": 10, "department": "", "title": "Underwriting Assistant"},
     {"name": "Anna Sotelo", "email": "anna.sotelo@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Account Executive"},
-    {"name": "Azim Usmanov", "email": "Azim.Usmanov@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Technology Intern"},
+    {"name": "Azim Usmanov", "email": "azim.usmanov@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Technology Intern"},
     {"name": "Ben Glispie", "email": "ben.glispie@brite.co", "birthday_month": 2, "birthday_day": 1, "department": "", "title": "National Agent Channel Lead"},
     {"name": "Ben Mautner", "email": "ben.mautner@brite.co", "birthday_month": 8, "birthday_day": 17, "department": "", "title": "CIO"},
     {"name": "Brenno Cardoso", "email": "brenno.cardoso@brite.co", "birthday_month": 8, "birthday_day": 17, "department": "", "title": "Marketing Tech Specialist"},
-    {"name": "Brian Babor", "email": "Brian.Babor@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "SEO/GEO Growth Assistant"},
+    {"name": "Brian Babor", "email": "brian.babor@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "SEO/GEO Growth Assistant"},
     {"name": "Brian Kelly", "email": "brian.kelly@brite.co", "birthday_month": 7, "birthday_day": 7, "department": "", "title": "Account Executive"},
     {"name": "Cameron Chapman", "email": "cameron.chapman@brite.co", "birthday_month": 2, "birthday_day": 20, "department": "", "title": "Underwriting Assistant"},
     {"name": "Chane Walraven", "email": "chane.walraven@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Underwriting Support Staff"},
     {"name": "Christine Belling", "email": "christine.belling@brite.co", "birthday_month": 6, "birthday_day": 19, "department": "", "title": "Director of Customer Success"},
     {"name": "Conor Redmond", "email": "conor.redmond@brite.co", "birthday_month": 3, "birthday_day": 30, "department": "", "title": "Chief Actuary"},
     {"name": "Dana Koutnik", "email": "dana.koutnik@brite.co", "birthday_month": 7, "birthday_day": 31, "department": "", "title": "Jeweler Innovation and Partner Success Manager"},
-    {"name": "Darel Jevens", "email": "Darel.Jevens@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Content Writing / Editor"},
-    {"name": "Dove Tugadi", "email": "dove@brite.co", "birthday_month": 12, "birthday_day": 2, "department": "", "title": "Executive Assistant"},
+    {"name": "Darel Jevens", "email": "darel.jevens@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Content Writing / Editor"},
+    {"name": "Dove Tugadi", "email": "dove@brite.co", "birthday_month": 12, "birthday_day": 2, "department": "", "title": "Executive Assistant", "anniversary_year": 2023, "anniversary_month": 12, "anniversary_day": 2},
     {"name": "Dustin Lemick", "email": "dustin.lemick@brite.co", "birthday_month": 2, "birthday_day": 13, "department": "", "title": "CEO"},
     {"name": "Dustin Sitar", "email": "dustin.sitar@brite.co", "birthday_month": 4, "birthday_day": 23, "department": "", "title": "Head of Growth & Marketing"},
     {"name": "Dylanne Crugnale", "email": "dylanne.crugnale@brite.co", "birthday_month": 4, "birthday_day": 5, "department": "", "title": "Director of Strategic Marketing"},
     {"name": "Edgar Diengdoh", "email": "edgar.diengdoh@brite.co", "birthday_month": 2, "birthday_day": 27, "department": "", "title": "SEO & Marketing Manager"},
-    {"name": "Ellen Zeff", "email": "Ellen.Zeff@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Appraiser"},
+    {"name": "Ellen Zeff", "email": "ellen.zeff@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Appraiser"},
     {"name": "Ellie Asiuras", "email": "ellie.asiuras@brite.co", "birthday_month": 8, "birthday_day": 29, "department": "", "title": "Underwriting Manager"},
     {"name": "Esmeralda Galvan", "email": "esme.galvan@brite.co", "birthday_month": 11, "birthday_day": 14, "department": "", "title": "Underwriter"},
     {"name": "Hannah Greene-Gretzinger", "email": "hannah.greene-gretzinger@brite.co", "birthday_month": 11, "birthday_day": 19, "department": "", "title": "Marketing Specialist Organic & Paid Social"},
@@ -45,7 +43,7 @@ EMPLOYEES = [
     {"name": "Madisyn Kafer", "email": "madisyn.kafer@brite.co", "birthday_month": 9, "birthday_day": 5, "department": "", "title": "Underwriting Assistant"},
     {"name": "Mark Machan", "email": "mark.machan@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Account Executive"},
     {"name": "Marlon Ballares", "email": "marlon.ballares@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Underwriting Support Staff"},
-    {"name": "Mick Dela Cruz", "email": "Mick.DelaCruz@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Business Development Representative"},
+    {"name": "Mick Dela Cruz", "email": "mick.delacruz@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Business Development Representative"},
     {"name": "Paxton Washington", "email": "paxton.washington@brite.co", "birthday_month": 5, "birthday_day": 22, "department": "", "title": "Jewelry Specialist in Underwriting"},
     {"name": "Rachel Akmakjian", "email": "rachel.akmakjian@brite.co", "birthday_month": 2, "birthday_day": 24, "department": "", "title": "Growth & Partnership Manager"},
     {"name": "Ryan McQuilkin", "email": "ryan.mcquilkin@brite.co", "birthday_month": 2, "birthday_day": 21, "department": "", "title": "Account Executive"},
@@ -61,7 +59,7 @@ EMPLOYEES = [
     {"name": "Teagyn Lindley", "email": "teagyn.lindley@brite.co", "birthday_month": 8, "birthday_day": 25, "department": "", "title": "Claims Coordinator"},
     {"name": "Tiffany Zhou", "email": "tiffany.zhou@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Appraiser"},
     {"name": "Vivian Aufang", "email": "vivian.aufang@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Appraiser"},
-    {"name": "Yianni Asiuras", "email": "Yianni.Asiuras@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Underwriting Assistant"},
+    {"name": "Yianni Asiuras", "email": "yianni.asiuras@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Underwriting Assistant"},
     {"name": "Zayaan Rahman", "email": "zayaan.rahman@brite.co", "birthday_month": 0, "birthday_day": 0, "department": "", "title": "Underwriting Support Staff"},
 ]
 
@@ -78,11 +76,11 @@ MONTH_NAMES = {
 
 BRITESIDE_SYSTEM_PROMPT = (
     "You are a fun, punny internal newsletter writer for BriteCo, a jewelry insurance company. "
-    "This newsletter is called 'The BriteSide' — it's the monthly internal employee newsletter.\n\n"
+    "This newsletter is called 'BriteSide' - it's the monthly internal employee newsletter.\n\n"
     "ABOUT BRITECO:\n"
     "- BriteCo is a leading jewelry and watch insurance provider, founded by Dustin Lemick\n"
     "- Products: jewelry insurance, watch insurance, and event insurance (wedding/engagement)\n"
-    "- BriteCo offers instant online appraisals and easy claims — modernizing jewelry insurance\n"
+    "- BriteCo offers instant online appraisals and easy claims - modernizing jewelry insurance\n"
     "- The company works with jewelers, retailers, and direct consumers nationwide\n"
     "- Core values: transparency, simplicity, and protecting what matters most to customers\n"
     "- BriteCo partners with thousands of jewelers across the US and Canada\n"
@@ -93,11 +91,11 @@ BRITESIDE_SYSTEM_PROMPT = (
     "- Fun, warm, celebratory, and punny\n"
     "- Think: the cool coworker who organizes birthday celebrations\n"
     "- Jewelry puns, wedding puns, and watch puns are ALWAYS welcome\n"
-    "- Keep it upbeat and positive — this is internal morale-building\n"
+    "- Keep it upbeat and positive - this is internal morale-building\n"
     "- Light humor, emoji-friendly, casual but professional\n\n"
     "CONTEXT:\n"
     "- The audience is internal employees who know the company well\n"
-    "- No need to explain what BriteCo does — they work here!\n\n"
+    "- No need to explain what BriteCo does - they work here!\n\n"
     "AVOID:\n"
     "- Corporate-speak or HR-sounding language\n"
     "- Overly formal tone\n"
@@ -136,17 +134,7 @@ AI_PROMPTS = {
         "- Summarize what they actually do in an approachable way coworkers outside their team would understand; do NOT simply restate the job title verbatim\n"
         "- Weave in the fun facts naturally\n"
         "- Include a jewelry/insurance pun if it fits naturally\n"
-        "- Do NOT include any heading or label — return ONLY the blurb text"
-    ),
-    "generate_birthday_message": (
-        "Write a short, fun birthday shoutout for an internal company newsletter. "
-        "The birthday person is {name} from {department}.\n\n"
-        "Month: {month}\n\n"
-        "Requirements:\n"
-        "- 1 sentence, max 20 words\n"
-        "- Fun, warm, punny if possible\n"
-        "- Jewelry/sparkle themed is great\n"
-        "- Return ONLY the shoutout text, no names or labels"
+        "- Do NOT include any heading or label - return ONLY the blurb text"
     ),
     "generate_game": (
         "Generate a {game_type} game/puzzle for an internal company newsletter at BriteCo (a jewelry insurance company).\n\n"
@@ -154,8 +142,8 @@ AI_PROMPTS = {
         "Optional context for inspiration: {context}\n\n"
         "IMPORTANT RULES:\n"
         "- Questions should be about GENERAL jewelry knowledge, gemstone facts, watch trivia, insurance concepts, "
-        "or fun BriteCo-related topics — NOT about the current newsletter content.\n"
-        "- Make questions moderately challenging — not trivia anyone could guess, but fun brain-teasers that "
+        "or fun BriteCo-related topics - NOT about the current newsletter content.\n"
+        "- Make questions moderately challenging - not trivia anyone could guess, but fun brain-teasers that "
         "make people think. Include interesting facts employees might not know.\n"
         "- For trivia, make wrong options plausible (not obviously fake).\n\n"
         "Game type instructions:\n"
@@ -179,25 +167,16 @@ AI_PROMPTS = {
 # Email Template Configuration
 # ──────────────────────────────────────────
 
+# D79-10: the one issue template. It holds three looks (Classic, Teal,
+# Playful) that the builder picks per issue; backend/newsletter.py builds
+# every block of it.
 EMAIL_TEMPLATE_CONFIG = {
     "template_file": "templates/briteside-email.html",
-    "container_width": 640,
-    "colors": {
-        "header_bg": "#272d3f",
-        "accent_teal": "#018181",
-        "accent_orange": "#FC883A",
-        "birthday_bg": "#FFF8F0",
-        "spotlight_bg": "#F0FAFA",
-        "text_dark": "#272d3f",
-        "text_light": "#ffffff",
-        "text_muted": "#6b7280",
-        "footer_bg": "#272d3f",
-    },
 }
 
 SENDGRID_CONFIG = {
     "from_email": "newsletter@brite.co",
-    "from_name": "The BriteSide",
+    "from_name": "BriteSide",
 }
 
 # ──────────────────────────────────────────
@@ -206,6 +185,4 @@ SENDGRID_CONFIG = {
 
 GCS_CONFIG = {
     "drafts_bucket": "brite-side-drafts",
-    "drafts_prefix": "drafts/",
-    "published_prefix": "published/",
 }

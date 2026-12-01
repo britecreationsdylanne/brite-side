@@ -1,4 +1,4 @@
-"""Sync employees from BigQuery user_master into The BriteSide (Firestore).
+"""Sync employees from BigQuery user_master into BriteSide (Firestore).
 
 Adapted from the rewards / brite-shadow user sync, trimmed to this app's schema
 (name / email / title / department / birthday / photo / active).
@@ -7,7 +7,7 @@ Non-destructive sync rules:
 - New people in BigQuery are inserted with source='sync', active=True.
 - Existing people are updated only where BigQuery has a non-null value.
 - Birthdays are BACKFILLED ONLY when missing: BriteSide's hand-curated
-  birthday_month/day (the crown jewels — not authoritative in BigQuery) are
+  birthday_month/day (the crown jewels - not authoritative in BigQuery) are
   NEVER overwritten. A stored month of 0/None counts as "missing" and gets
   filled from user_master.birth_month/birth_day.
 - `active` is NEVER auto-flipped False -> True: an editor-deactivated person
@@ -16,7 +16,8 @@ Non-destructive sync rules:
   deferred behind a circuit breaker: if a single run would deactivate more than
   SYNC_MAX_DEACTIVATION_PCT of currently-active people, the run raises
   SyncSafetyTripped (after a best-effort alert) and applies NO status changes.
-- Profile photos are cached from the thumbnail URL to the public media bucket.
+- Profile photos are cached from the thumbnail URL to the media bucket, which
+  only signed-in people read, through the app (MEDIA-WALL).
 
 google.cloud libraries are imported lazily inside run() so the app boots
 locally without them / without GCP credentials.
@@ -100,9 +101,10 @@ def _fetch_terminated_emails():
 
 
 def _cache_photo(gcs_client, media_bucket, email, thumbnail_url):
-    """Cache a thumbnail to the public media bucket. Returns the public URL when
+    """Cache a thumbnail to the media bucket. Returns its bucket address when
     the photo is in the cache (newly uploaded or already there), else ''. Never
-    raises."""
+    raises. The bucket is private: the app hands the photo to a signed-in seat
+    (MEDIA-WALL)."""
     if not (gcs_client and media_bucket and thumbnail_url):
         return ''
     blob_name = f"{PHOTO_PREFIX}/{email}.jpg"
@@ -251,13 +253,14 @@ def run(db, gcs_client=None, media_bucket=None, collection='employees',
                 new_doc['anniversary_month'] = bq_ann[0]
                 new_doc['anniversary_day'] = bq_ann[1]
                 new_doc['anniversary_year'] = bq_ann[2]
+            if email in tombstones:
+                continue   # removed by an admin: never pulled back (D6-47),
+                           # and their photo never lands in the bucket
             url = _cache_photo(gcs_client, media_bucket, email, bq_thumb)
             if url:
                 new_doc['photo_url'] = url
                 new_doc['photo_cached'] = True
                 photos_cached += 1
-            if email in tombstones:
-                continue   # removed by an admin: never pulled back (D6-47)
             _commit(email, new_doc)
             existing[email] = new_doc
             created += 1

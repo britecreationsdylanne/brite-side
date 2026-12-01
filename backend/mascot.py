@@ -18,8 +18,7 @@ Design notes (this is the craft spec, keep it when editing):
   them. Pure SMIL: plays wherever the SVG is shown, no script.
 """
 
-POSES = ('wave', 'cheer', 'clap', 'love', 'laugh', 'wow', 'sad', 'thumbs',
-         'think', 'sleep', 'coffee', 'party', 'cool', 'hug')
+# The pose list lives in backend/feed.py (MASCOT_POSES) - one source only.
 
 # Brand palette used by the gem
 TEAL_LIGHT = '#B9F7F0'
@@ -428,7 +427,10 @@ def _pose_coffee():
            + ''.join(f'<path d="M{x} -2 q2.5 -4 0 -7.5 q-2.5 -3.5 0 -6.5" stroke="#C9D6DD" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0">'
                      + _at('translate', '0 0;0 -9', 2.0, key='0;1', spl=EASE_OUT, begin=b)
                      + _an('opacity', '0;0.85;0', 2.0, key='0;0.3;1', begin=b) + '</path>' for x, b in ((-3.5, '0s'), (2.5, '0.7s'))) + '</g>')
-    right = _pivot(96, 52, '<g transform="translate(96 52)">' + f'<path d="M0 0 q-8 12 -16 14" stroke="url(#gArm)" stroke-width="7.5" fill="none" stroke-linecap="round"/>' + _hand(-16, 14, 200) + cup + '</g>',
+    # The hand CARRIES the cup (D30-R6, the requirement on the placeholder):
+    # wrist behind the cup, fingers wrapping up to the rim, and the cup
+    # drawn last so nothing dangles below it.
+    right = _pivot(96, 52, '<g transform="translate(96 52)">' + f'<path d="M0 0 q-8 10 -19 12" stroke="url(#gArm)" stroke-width="7.5" fill="none" stroke-linecap="round"/>' + _hand(-19, 12, -90, 0.85) + cup + '</g>',
                    _at('rotate', '0;0;-14;-14;0;0', 4.0, key='0;0.3;0.45;0.7;0.85;1', spl=f'{EASE_IN_OUT};{OVERSHOOT};{EASE_IN_OUT};{EASE_IN_OUT};{EASE_IN_OUT}'))
     body = _pivot(60, 98, LEGS + GEM + FACES['smile'] + left + right, _sway(2, 3.8), _breathe())
     return _shadow() + body

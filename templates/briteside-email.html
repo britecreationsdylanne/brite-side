@@ -6,452 +6,108 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="x-apple-disable-message-reformatting">
 <meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">
-<meta name="color-scheme" content="light">
-<meta name="supported-color-schemes" content="light">
-<title>The BriteSide - {{MONTH}} {{YEAR}}</title>
-<!--[if mso]>
-<noscript><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
-<style>td, th, p, a, li, span { font-family: Arial, Helvetica, sans-serif !important; } table { border-collapse: collapse; }</style>
-<![endif]-->
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{{LABEL}}</title>
+<!--
+  D79-10: the ONE BriteSide issue template. Every block is built by
+  backend/newsletter.py and lands in its placeholder below; the look
+  (Classic, Teal or Playful) and the guarded colours fill the tokens.
+  Style block 1 is what Gmail keeps (element and class selectors, the
+  width query, the Gmail app blend fix); block 2 holds everything a client
+  may reject (the brand face, :root, motion, the dark palette), so a client
+  that drops it loses only the extras. D78-2327: the wrap is 100% wide up
+  to 640px (Outlook keeps its fixed 640 table), so a screen from 521 to
+  663px wide never scrolls sideways. This comment is removed on render.
+-->
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+<style>td, th, p, a, h1, h2, h3, span { font-family: Arial, Helvetica, sans-serif !important; }</style><![endif]-->
 <style>
-html, body { margin: 0 auto !important; padding: 0 !important; height: 100% !important; width: 100% !important; }
-* { -ms-text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
-div[style*="margin: 16px 0"] { margin: 0 !important; }
-table, td { mso-table-lspace: 0pt !important; mso-table-rspace: 0pt !important; }
-table { border-spacing: 0 !important; border-collapse: collapse !important; margin: 0 auto !important; }
-img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
-a { text-decoration: none; }
+body, table, td, p, a, h1, h2, h3, span { font-family: Gilroy, 'Avenir Next', Avenir, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+body { margin: 0 !important; padding: 0 !important; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
 a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
-@media screen and (max-width: 640px) {
-  .mobile-full { width: 100% !important; max-width: 100% !important; }
-  .mobile-padding { padding-left: 20px !important; padding-right: 20px !important; }
-  .mobile-stack { display: block !important; width: 100% !important; }
-  .mobile-center { text-align: center !important; }
-  .mobile-img-full { width: 100% !important; height: auto !important; max-width: 100% !important; }
-  .mobile-hide { display: none !important; }
-  .header-title { font-size: 28px !important; line-height: 34px !important; }
-  .joke-text { font-size: 16px !important; line-height: 24px !important; }
-  .section-heading { font-size: 20px !important; }
-  .card-padding { padding: 20px 18px !important; }
-}
-@media screen and (max-width: 480px) {
-  .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
-  .header-title { font-size: 24px !important; line-height: 30px !important; }
-  .joke-text { font-size: 15px !important; }
-  .section-heading { font-size: 18px !important; }
-  .card-padding { padding: 16px 14px !important; }
+.accent { color: {{ACCENT}}; }
+.band, .band-card { background-color: {{BAND}}; }
+.punch { color: {{BAND_INK}}; }
+u + .body .gm-scr { background: #000; mix-blend-mode: screen; }
+u + .body .gm-dif { background: #000; mix-blend-mode: difference; }
+@media screen and (max-width: 560px) {
+  .wrap { width: 100% !important; }
+  .outer { padding: 12px 10px 24px 10px !important; }
+  .band { padding: 20px 20px 24px 20px !important; }
+  .pad { padding: 24px 20px 22px 20px !important; }
+  .stack { display: block !important; width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; }
+  .mast-art { padding: 20px 0 0 0 !important; }
+  .mast-art .hero { margin: 0 auto !important; width: 200px !important; height: auto !important; }
+  .h2 { font-size: 23px !important; line-height: 29px !important; }
+  .joke { font-size: 21px !important; line-height: 29px !important; }
+  .punch { font-size: 23px !important; line-height: 31px !important; }
+  .fluid { width: 100% !important; }
+  .sp-av { padding-bottom: 14px !important; }
+  .half { display: block !important; width: 100% !important; }
+  .half-a { padding-bottom: 8px !important; }
+  .halfgap { display: none !important; }
+  .foot-btn { padding: 0 0 10px 0 !important; }
+  .foot-row, .foot-btn table { width: 100% !important; }
+  .foot-btn a { display: block !important; text-align: center !important; }
 }
 </style>
+<style>
+@font-face { font-family: 'Gilroy'; font-weight: 400; font-style: normal; src: url('{{FONT_URL}}Gilroy-Regular.otf') format('opentype'); }
+@font-face { font-family: 'Gilroy'; font-weight: 600; font-style: normal; src: url('{{FONT_URL}}Gilroy-Semibold.otf') format('opentype'); }
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+.hl-ring { border-color: {{HIGHLIGHT}}; }
+@keyframes bsRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes bsFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.bs-calm) .rise { animation: bsRise 700ms cubic-bezier(.2,.8,.2,1) backwards; }
+  :root:not(.bs-calm) .d1 { animation-delay: 90ms; }
+  :root:not(.bs-calm) .d2 { animation-delay: 180ms; }
+  @supports (animation-timeline: view()) {
+    :root:not(.bs-calm) .card-in { animation: bsRise both cubic-bezier(.2,.8,.2,1); animation-timeline: view(); animation-range: entry 0% entry 30%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: bsFade 400ms ease-out backwards; }
+}
+html.bs-calm .rise { animation: bsFade 400ms ease-out backwards; }
+@media (prefers-color-scheme: dark) {
+{{DARK_MEDIA}}{{EDGE_DARK_MEDIA}}
+:root:not(.bs-light) .accent { color: {{ACCENT_DARK}} !important; }
+}
+{{DARK_APP}}{{EDGE_DARK_APP}}
+html.bs-dark .accent { color: {{ACCENT_DARK}} !important; }
+{{DARK_OGSC}}
+[data-ogsc] .accent { color: {{ACCENT_DARK}} !important; }
+{{DARK_OGSB}}
+</style>
 </head>
-<body width="100%" style="margin: 0; padding: 0 !important; background-color: #f8fafa;">
-
-<!-- Preheader -->
-<div style="display: none; max-height: 0px; overflow: hidden;">{{PREHEADER}}</div>
-<div style="display: none; max-height: 0px; overflow: hidden;">&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
-
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #f8fafa;">
-<tr>
-<td align="center" valign="top" style="font-size: 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
-
-<!-- Top Spacer -->
-<table align="center" role="presentation" cellspacing="0" cellpadding="0" border="0" width="640" style="margin: 0 auto; max-width: 640px; width: 100%;" class="mobile-full">
-<tr><td style="height: 24px;">&nbsp;</td></tr>
-</table>
-
-<!-- Main Container -->
-<table align="center" role="presentation" cellspacing="0" cellpadding="0" border="0" width="640" style="margin: 0 auto; max-width: 640px; width: 100%; border-radius: 16px; overflow: hidden; background-color: #ffffff;" class="mobile-full">
-
-<!-- ============================================ -->
-<!-- HEADER                                       -->
-<!-- ============================================ -->
-<tr>
-<td style="background-color: #272D3F; padding: 0;">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr>
-<td align="center" style="padding: 32px 40px 10px 40px;">
-<a href="https://brite.co" target="_blank">
-<img src="/static/briteco-logo-white.png" width="100" alt="BriteCo" style="width: 100px; max-width: 100px; height: auto; display: block;">
-</a>
-</td>
-</tr>
-<tr>
-<td align="center" style="padding: 10px 40px 6px 40px;">
-<h1 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 32px; line-height: 38px; font-weight: 800; color: #ffffff;" class="header-title">The BriteSide</h1>
-</td>
-</tr>
-<tr>
-<td align="center" style="padding: 0 40px 8px 40px;">
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 14px; font-weight: 600; color: #31D7CA; text-transform: uppercase; letter-spacing: 3px;">{{MONTH}} {{YEAR}}</p>
-</td>
-</tr>
-<!-- Teal accent line -->
-<tr>
-<td align="center" class="mobile-padding" style="padding: 0 140px 28px 140px;">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr><td style="height: 3px; background-color: #31D7CA; font-size:1px; line-height:1px;">&nbsp;</td></tr>
-</table>
-</td>
-</tr>
-</table>
-</td>
-</tr>
-
-<!-- ============================================ -->
-<!-- INTRO JOKE                                   -->
-<!-- ============================================ -->
-<tr>
-<td style="background-color: #ffffff; padding: 24px 40px 16px 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-radius: 12px; border: 2px solid #e8f5f5; overflow: hidden;">
-<tr>
-<td style="padding: 28px 32px; text-align: center;" class="card-padding">
-<p style="margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 18px; line-height: 28px; color: #3d3d3d; font-style: italic; text-align: center;" class="joke-text">{{JOKE_SETUP}}</p>
-</td>
-</tr>
-</table>
-</td>
-</tr>
-<tr style="display: {{PUNCHLINE_DISPLAY}};">
-<td style="padding: 4px 40px 0 40px; text-align: center;" class="mobile-padding">
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 12px; font-style: italic; color: #6b7280;">Keep reading to find out&hellip;</p>
-</td>
-</tr>
-
-<!-- ============================================ -->
-<!-- MEDIA (optional)                             -->
-<!-- ============================================ -->
+<body class="body canvas" style="margin:0;padding:0;background-color:{{CANVAS}};">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">{{PREHEADER}}</div>
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<div role="article" aria-roledescription="email" aria-label="{{LABEL}}" lang="en">
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" class="canvas" bgcolor="{{CANVAS}}" style="background-color:{{CANVAS}};">
+<tr><td align="center" class="outer" style="padding:24px 12px 32px 12px;">
+<!--[if mso]><table role="presentation" width="640" align="center" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="640" class="wrap" style="width:100%;max-width:640px;margin:0 auto;">
+{{MASTHEAD}}
+{{OPENER}}
 {{MEDIA_SECTION}}
-
-<!-- ============================================ -->
-<!-- BIRTHDAY SHOUTOUTS                           -->
-<!-- ============================================ -->
-<tr data-sec="birthdays" style="display: {{BIRTHDAY_DISPLAY}};">
-<td>
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr>
-<td style="padding: 8px 40px 0 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr><td style="height: 2px; background-color: #31D7CA; font-size:1px; line-height:1px; border-radius:1px;">&nbsp;</td></tr>
+{{SEC_BIRTHDAYS}}
+{{SEC_ANNIVERSARIES}}
+{{SEC_WELCOME}}
+{{SEC_SPOTLIGHT}}
+{{SEC_UPDATES}}
+{{SEC_SHOUTOUTS}}
+{{SEC_GAME}}
+{{SEC_SPECIAL}}
+{{PUNCHLINE}}
+{{FOOTER}}
 </table>
-</td>
-</tr>
-<tr>
-<td style="padding: 28px 40px 8px 40px;" class="mobile-padding">
-<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">Happy Birthday!</h2>
-</td>
-</tr>
-<tr>
-<td style="padding: 4px 40px 8px 40px; text-align: center;" class="mobile-padding">
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 14px; color: #6b7280;">Wishing our teammates a sparkling birthday this month!</p>
-</td>
-</tr>
-<tr>
-<td style="padding: 12px 40px 28px 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 0 auto; max-width: 460px;">
-{{BIRTHDAY_SECTION}}
-</table>
-</td>
-</tr>
-</table>
-</td>
-</tr>
-
-<!-- ============================================ -->
-<!-- WORK ANNIVERSARIES SECTION                   -->
-<!-- ============================================ -->
-<tr data-sec="anniversaries" style="display: {{ANNIVERSARY_DISPLAY}};">
-<td>
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr>
-<td style="padding: 8px 40px 0 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr><td style="height: 2px; background-color: #31D7CA; font-size:1px; line-height:1px; border-radius:1px;">&nbsp;</td></tr>
-</table>
-</td>
-</tr>
-<tr>
-<td style="padding: 28px 40px 8px 40px;" class="mobile-padding">
-<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">Work Anniversaries</h2>
-</td>
-</tr>
-<tr>
-<td style="padding: 4px 40px 8px 40px; text-align: center;" class="mobile-padding">
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 14px; color: #6b7280;">Celebrating another year with these teammates!</p>
-</td>
-</tr>
-<tr>
-<td style="padding: 12px 40px 28px 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 0 auto; max-width: 460px;">
-{{ANNIVERSARY_SECTION}}
-</table>
-</td>
-</tr>
-</table>
-</td>
-</tr>
-
-<!-- ============================================ -->
-<!-- WELCOME NEW HIRES SECTION                    -->
-<!-- ============================================ -->
-<tr data-sec="welcome" style="display: {{WELCOME_DISPLAY}};">
-<td>
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr>
-<td style="padding: 8px 40px 0 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr><td style="height: 2px; background-color: #31D7CA; font-size:1px; line-height:1px; border-radius:1px;">&nbsp;</td></tr>
-</table>
-</td>
-</tr>
-<tr>
-<td style="padding: 28px 40px 12px 40px;" class="mobile-padding">
-<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">Welcome to the Team!</h2>
-</td>
-</tr>
-<tr>
-<td style="padding: 0 40px 28px 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-{{WELCOME_SECTION}}
-</table>
-</td>
-</tr>
-</table>
-</td>
-</tr>
-
-<!-- ============================================ -->
-<!-- EMPLOYEE SPOTLIGHT                           -->
-<!-- ============================================ -->
-<tr data-sec="spotlight" style="display: {{SPOTLIGHT_DISPLAY}};">
-<td style="background-color: #ffffff; padding: 0;">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr>
-<td style="padding: 8px 40px 0 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr><td style="height: 2px; background-color: #31D7CA; font-size:1px; line-height:1px; border-radius:1px;">&nbsp;</td></tr>
-</table>
-</td>
-</tr>
-<tr>
-<td style="padding: 28px 40px 12px 40px;" class="mobile-padding">
-<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">Employee Spotlight</h2>
-</td>
-</tr>
-<tr>
-<td style="padding: 0 40px 28px 40px;" class="mobile-padding">
-{{SPOTLIGHT_SECTION}}
-</td>
-</tr>
-</table>
-</td>
-</tr>
-
-<!-- ============================================ -->
-<!-- COMPANY UPDATES                              -->
-<!-- ============================================ -->
-<tr data-sec="updates" style="display: {{UPDATES_DISPLAY}};">
-<td style="background-color: #ffffff; padding: 0;">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr>
-<td style="padding: 8px 40px 0 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr><td style="height: 2px; background-color: #31D7CA; font-size:1px; line-height:1px; border-radius:1px;">&nbsp;</td></tr>
-</table>
-</td>
-</tr>
-<tr>
-<td style="padding: 28px 40px 16px 40px;" class="mobile-padding">
-<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">Company Updates</h2>
-</td>
-</tr>
-<!-- Update 1 -->
-<tr>
-<td style="padding: 0 40px 16px 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-radius: 10px; overflow: hidden;">
-<tr>
-<td style="border-left: 4px solid #31D7CA; padding: 18px 22px; background-color: #fafcfc;" class="card-padding">
-<p style="margin: 0 0 8px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 17px; font-weight: 700; color: #272D3F;">{{UPDATE_1_TITLE}}</p>
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 24px; color: #4b4b4b;">{{UPDATE_1_BODY}}</p>
-{{UPDATE_1_PHOTOS}}
-</td>
-</tr>
-</table>
-</td>
-</tr>
-<!-- Update 2 (conditional) -->
-<tr style="display: {{UPDATE_2_DISPLAY}};">
-<td style="padding: 0 40px 16px 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-radius: 10px; overflow: hidden;">
-<tr>
-<td style="border-left: 4px solid #31D7CA; padding: 18px 22px; background-color: #fafcfc;" class="card-padding">
-<p style="margin: 0 0 8px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 17px; font-weight: 700; color: #272D3F;">{{UPDATE_2_TITLE}}</p>
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 24px; color: #4b4b4b;">{{UPDATE_2_BODY}}</p>
-{{UPDATE_2_PHOTOS}}
-</td>
-</tr>
-</table>
-</td>
-</tr>
-<!-- Update 3 (conditional) -->
-<tr style="display: {{UPDATE_3_DISPLAY}};">
-<td style="padding: 0 40px 28px 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-radius: 10px; overflow: hidden;">
-<tr>
-<td style="border-left: 4px solid #31D7CA; padding: 18px 22px; background-color: #fafcfc;" class="card-padding">
-<p style="margin: 0 0 8px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 17px; font-weight: 700; color: #272D3F;">{{UPDATE_3_TITLE}}</p>
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 24px; color: #4b4b4b;">{{UPDATE_3_BODY}}</p>
-{{UPDATE_3_PHOTOS}}
-</td>
-</tr>
-</table>
-</td>
-</tr>
-<!-- Update 4 (conditional) -->
-<tr style="display: {{UPDATE_4_DISPLAY}};">
-<td style="padding: 0 40px 28px 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-radius: 10px; overflow: hidden;">
-<tr>
-<td style="border-left: 4px solid #31D7CA; padding: 18px 22px; background-color: #fafcfc;" class="card-padding">
-<p style="margin: 0 0 8px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 17px; font-weight: 700; color: #272D3F;">{{UPDATE_4_TITLE}}</p>
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 24px; color: #4b4b4b;">{{UPDATE_4_BODY}}</p>
-{{UPDATE_4_PHOTOS}}
-</td>
-</tr>
-</table>
-</td>
-</tr>
-<!-- Update 5 (conditional) -->
-<tr style="display: {{UPDATE_5_DISPLAY}};">
-<td style="padding: 0 40px 28px 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-radius: 10px; overflow: hidden;">
-<tr>
-<td style="border-left: 4px solid #31D7CA; padding: 18px 22px; background-color: #fafcfc;" class="card-padding">
-<p style="margin: 0 0 8px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 17px; font-weight: 700; color: #272D3F;">{{UPDATE_5_TITLE}}</p>
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 24px; color: #4b4b4b;">{{UPDATE_5_BODY}}</p>
-{{UPDATE_5_PHOTOS}}
-</td>
-</tr>
-</table>
-</td>
-</tr>
-</table>
-</td>
-</tr>
-<!-- Shout-outs (conditional, top-level so it can be arranged and never hides with updates) -->
-<tr data-sec="shoutouts" style="display: {{SHOUTOUTS_DISPLAY}};">
-<td style="background-color: #ffffff; padding: 10px 40px 28px 40px;" class="mobile-padding">
-{{SHOUTOUTS_SECTION}}
-</td>
-</tr>
-
-<!-- ============================================ -->
-<!-- GAME SECTION                                 -->
-<!-- ============================================ -->
-<tr data-sec="game" style="display: {{GAME_DISPLAY}};">
-<td>
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr>
-<td style="padding: 8px 40px 0 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr><td style="height: 2px; background-color: #31D7CA; font-size:1px; line-height:1px; border-radius:1px;">&nbsp;</td></tr>
-</table>
-</td>
-</tr>
-<tr>
-<td style="padding: 20px 40px 8px 40px;" class="mobile-padding">
-<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">BriteSide Brain Teaser</h2>
-</td>
-</tr>
-<tr>
-<td align="center" style="padding: 0 40px 20px 40px; text-align: center;" class="mobile-padding">
-{{GAME_SECTION}}
-</td>
-</tr>
-</table>
-</td>
-</tr>
-
-<!-- ============================================ -->
-<!-- SPECIAL SECTION (conditional)                -->
-<!-- ============================================ -->
-<tr data-sec="special" style="display: {{SPECIAL_SECTION_DISPLAY}};">
-<td>
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr>
-<td style="padding: 8px 40px 0 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr><td style="height: 2px; background-color: #31D7CA; font-size:1px; line-height:1px; border-radius:1px;">&nbsp;</td></tr>
-</table>
-</td>
-</tr>
-<tr>
-<td style="padding: 28px 40px 12px 40px;" class="mobile-padding">
-<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #272D3F; text-align: center;" class="section-heading">{{SPECIAL_TITLE}}</h2>
-</td>
-</tr>
-<tr>
-<td style="padding: 0 40px 28px 40px; text-align: center;" class="mobile-padding">
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 25px; color: #4b4b4b; text-align: center;">{{SPECIAL_BODY}}</p>
-{{SPECIAL_EXTRA}}
-</td>
-</tr>
-</table>
-</td>
-</tr>
-
-<!-- ============================================ -->
-<!-- JOKE PUNCHLINE                               -->
-<!-- ============================================ -->
-<tr style="display: {{PUNCHLINE_DISPLAY}};">
-<td style="padding: 8px 40px 0 40px;" class="mobile-padding">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr><td style="height: 2px; background-color: #31D7CA; font-size:1px; line-height:1px; border-radius:1px;">&nbsp;</td></tr>
-</table>
-</td>
-</tr>
-<tr style="display: {{PUNCHLINE_DISPLAY}};">
-<td style="padding: 28px 40px 8px 40px; text-align: center;" class="mobile-padding">
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13px; font-weight: 800; color: #31D7CA; text-transform: uppercase; letter-spacing: 2px;">The Punchline...</p>
-</td>
-</tr>
-<tr style="display: {{PUNCHLINE_DISPLAY}};">
-<td style="padding: 0 40px 32px 40px; text-align: center;" class="mobile-padding">
-<p class="joke-text" style="margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 20px; line-height: 32px; color: #272D3F; font-style: italic; font-weight: 400; text-align: center;">
-{{JOKE_PUNCHLINE}}
-</p>
-</td>
-</tr>
-
-<!-- ============================================ -->
-<!-- FOOTER                                       -->
-<!-- ============================================ -->
-<tr>
-<td style="background-color: #272D3F; padding: 0;">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-<tr>
-<td align="center" style="padding: 28px 40px 10px 40px;">
-<a href="https://brite.co" target="_blank">
-<img src="/static/briteco-logo-white.png" width="80" alt="BriteCo" style="width: 80px; height: auto; display: block;">
-</a>
-</td>
-</tr>
-<tr>
-<td align="center" style="padding: 0 40px 24px 40px;">
-<p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 12px; color: #7DA3AF;">This is an internal newsletter for the BriteCo team.</p>
-</td>
-</tr>
-</table>
-</td>
-</tr>
-
-</table>
-
-<!-- Bottom Spacer -->
-<table align="center" role="presentation" cellspacing="0" cellpadding="0" border="0" width="640" style="margin: 0 auto; max-width: 640px; width: 100%;" class="mobile-full">
-<tr><td style="height: 24px;">&nbsp;</td></tr>
-</table>
-
-</td>
-</tr>
-</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+</div>
 </body>
 </html>

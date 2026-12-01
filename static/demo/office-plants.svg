@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="Avenir, Helvetica, Arial, sans-serif">
+<rect width="1200" height="800" fill="#FFFFFF"/>
+<rect y="640" width="1200" height="160" fill="#A9C1CB" opacity="0.35"/>
+<g>
+<rect x="180" y="470" width="150" height="170" rx="14" fill="#FC883A"/>
+<path d="M255 470 C215 380 235 300 255 250 C275 300 295 380 255 470" fill="#018181"/>
+<path d="M255 470 C200 420 160 380 150 330 C215 340 245 400 255 470" fill="#31D7CA"/>
+<path d="M255 470 C310 420 350 380 360 330 C295 340 265 400 255 470" fill="#31D7CA"/>
+</g>
+<g>
+<rect x="760" y="500" width="200" height="140" rx="14" fill="#272D3F"/>
+<path d="M860 500 C820 430 830 370 860 320 C890 370 900 430 860 500" fill="#018181"/>
+<path d="M860 500 C800 470 770 430 765 390 C825 400 850 450 860 500" fill="#31D7CA"/>
+</g>
+<text x="600" y="120" font-size="48" font-weight="700" fill="#272D3F" text-anchor="middle">The quiet corner grew</text>
+</svg>

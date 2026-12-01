@@ -1,0 +1,3031 @@
+{
+ "version": 2,
+ "rev": "948287b99c2f",
+ "steps": [
+  "First light",
+  "Glow",
+  "Crystal",
+  "Opal",
+  "Radiant"
+ ],
+ "families": [
+  {
+   "key": "aqua",
+   "name": "Sharing your work",
+   "colour": "#2EC9BD",
+   "ink": "#8DEFE4",
+   "well": "rgba(46,201,189,.55)"
+  },
+  {
+   "key": "azure",
+   "name": "Talking together",
+   "colour": "#4F9BE8",
+   "ink": "#B7D6FF",
+   "well": "rgba(79,155,232,.6)"
+  },
+  {
+   "key": "rose",
+   "name": "Cheering each other on",
+   "colour": "#E291B4",
+   "ink": "#F6BBD6",
+   "well": "rgba(226,145,180,.6)"
+  },
+  {
+   "key": "amethyst",
+   "name": "Being there",
+   "colour": "#B88AE6",
+   "ink": "#E2C8FF",
+   "well": "rgba(184,138,230,.6)"
+  },
+  {
+   "key": "sapphire",
+   "name": "Making it home",
+   "colour": "#8F8FE8",
+   "ink": "#CFCFFA",
+   "well": "rgba(143,143,232,.62)"
+  }
+ ],
+ "achievements": [
+  {
+   "key": "speaking-up",
+   "name": "Speaking up",
+   "family": "aqua",
+   "object": "a drop of light on a nib",
+   "deed": "You shared a post on the feed.",
+   "deed_other": "{name} shared a post on the feed.",
+   "how": "Share a post on the feed.",
+   "unit": [
+    "post",
+    "posts"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "speaking-up-1",
+     "line": "your first post on the feed",
+     "object_name": "The drop",
+     "fit": [
+      69.5,
+      95.7,
+      101.0,
+      128.0
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 10,
+     "art": "speaking-up-2",
+     "line": "10 posts shared",
+     "object_name": "The quill",
+     "fit": [
+      56.5,
+      66.0,
+      127.0,
+      157.7
+     ],
+     "heart": [
+      1.0,
+      12.2,
+      3.9
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 30,
+     "art": "speaking-up-3",
+     "line": "30 posts shared",
+     "object_name": "The inkwell",
+     "fit": [
+      16.5,
+      38.0,
+      207.0,
+      185.7
+     ],
+     "heart": [
+      0.44,
+      -34.4,
+      -72.8
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 75,
+     "art": "speaking-up-4",
+     "line": "75 posts shared",
+     "object_name": "The writing desk",
+     "fit": [
+      0.0,
+      38.0,
+      240.0,
+      185.7
+     ],
+     "heart": [
+      1.0,
+      106.1,
+      -5.7
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 150,
+     "art": "speaking-up-5",
+     "line": "150 posts shared",
+     "object_name": "The fountain",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      223.7
+     ],
+     "heart": [
+      0.24,
+      -18.7,
+      -166.1
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The jet rises, the drops fall and the rims shimmer.",
+      "groups": [
+       "o-arc",
+       "o-beam",
+       "o-crown",
+       "o-jet"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "picture-this",
+   "name": "Picture this",
+   "family": "aqua",
+   "object": "a lens",
+   "deed": "You shared a photo in a post.",
+   "deed_other": "{name} shared a photo in a post.",
+   "how": "Share a photo in a post.",
+   "unit": [
+    "photo",
+    "photos"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "picture-this-1",
+     "line": "your first photo shared",
+     "object_name": "The lens",
+     "fit": [
+      64.4,
+      93.5,
+      111.2,
+      130.2
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 10,
+     "art": "picture-this-2",
+     "line": "10 photos shared",
+     "object_name": "The camera",
+     "fit": [
+      19.5,
+      98.0,
+      201.0,
+      125.7
+     ],
+     "heart": [
+      0.8,
+      -20,
+      6
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 40,
+     "art": "picture-this-3",
+     "line": "40 photos shared",
+     "object_name": "The tripod and the flash",
+     "fit": [
+      29.5,
+      34.0,
+      181.0,
+      189.7
+     ],
+     "heart": [
+      0.79,
+      25,
+      -21
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 100,
+     "art": "picture-this-4",
+     "line": "100 photos shared",
+     "object_name": "The gallery",
+     "fit": [
+      0.0,
+      24.0,
+      240.0,
+      199.7
+     ],
+     "heart": [
+      0.42,
+      -60,
+      -10
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 250,
+     "art": "picture-this-5",
+     "line": "250 photos shared",
+     "object_name": "The projection",
+     "fit": [
+      4.5,
+      0.0,
+      231.0,
+      223.7
+     ],
+     "heart": [
+      0.5,
+      0,
+      -40
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The picture breathes and a sweep of light crosses it.",
+      "groups": [
+       "o-crown",
+       "o-orb",
+       "o-screen",
+       "o-throw"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "good-question",
+   "name": "Good question",
+   "family": "aqua",
+   "object": "a keyhole",
+   "deed": "You asked the team a question.",
+   "deed_other": "{name} asked the team a question.",
+   "how": "Ask the team a question in a post.",
+   "unit": [
+    "question",
+    "questions"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "good-question-1",
+     "line": "your first question to the team",
+     "object_name": "The keyhole",
+     "fit": [
+      67.6,
+      95.8,
+      104.8,
+      127.9
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 3,
+     "art": "good-question-2",
+     "line": "3 questions asked",
+     "object_name": "The lock",
+     "fit": [
+      55.5,
+      60.5,
+      129.0,
+      163.2
+     ],
+     "heart": [
+      0.4,
+      0.0,
+      -21.6
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 8,
+     "art": "good-question-3",
+     "line": "8 questions asked",
+     "object_name": "The door ajar",
+     "fit": [
+      38.5,
+      64.3,
+      163.0,
+      159.4
+     ],
+     "heart": [
+      0.65,
+      -7.0,
+      -34.5
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 18,
+     "art": "good-question-4",
+     "line": "18 questions asked",
+     "object_name": "The open doorway",
+     "fit": [
+      0.0,
+      58.0,
+      240.0,
+      165.7
+     ],
+     "heart": [
+      0.82,
+      -29.3,
+      -21.1
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 35,
+     "art": "good-question-5",
+     "line": "35 questions asked",
+     "object_name": "The great gate",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      223.7
+     ],
+     "heart": [
+      1.0,
+      35.0,
+      -52.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "A key of light turns in the floating keyhole and the gates breathe.",
+      "groups": [
+       "o-beam",
+       "o-crown",
+       "o-float",
+       "o-path"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "in-print",
+   "name": "In print",
+   "family": "aqua",
+   "object": "an open book",
+   "deed": "Your work was featured in the newsletter.",
+   "deed_other": "{name}'s work was featured in the newsletter.",
+   "how": "When your work is featured in the newsletter, it lights.",
+   "unit": [
+    "feature",
+    "features"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "in-print-1",
+     "line": "your first feature in the newsletter",
+     "object_name": "The open book",
+     "fit": [
+      56.5,
+      102.1,
+      127.0,
+      121.6
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 3,
+     "art": "in-print-2",
+     "line": "3 features in the newsletter",
+     "object_name": "The book on its stand",
+     "fit": [
+      51.0,
+      42.9,
+      138.0,
+      180.8
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -52.0
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 6,
+     "art": "in-print-3",
+     "line": "6 features in the newsletter",
+     "object_name": "The stack",
+     "fit": [
+      40.5,
+      58.8,
+      159.0,
+      164.9
+     ],
+     "heart": [
+      0.87,
+      0.0,
+      -3.4
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 12,
+     "art": "in-print-4",
+     "line": "12 features in the newsletter",
+     "object_name": "The reading room",
+     "fit": [
+      0.0,
+      38.0,
+      240.0,
+      185.7
+     ],
+     "heart": [
+      0.67,
+      0.0,
+      4.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 24,
+     "art": "in-print-5",
+     "line": "24 features in the newsletter",
+     "object_name": "The tower of books",
+     "fit": [
+      19.5,
+      0.0,
+      201.0,
+      223.7
+     ],
+     "heart": [
+      0.87,
+      0.0,
+      -127.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The pages lift off one after another and circle.",
+      "groups": [
+       "o-beam",
+       "o-crown",
+       "o-float",
+       "o-page",
+       "o-rise"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "on-the-stand",
+   "name": "On the stand",
+   "family": "aqua",
+   "object": "a microphone",
+   "deed": "Your post was shown at the Friday Stand.",
+   "deed_other": "{name}'s post was shown at the Friday Stand.",
+   "how": "Bring one of your posts to the Friday Stand.",
+   "unit": [
+    "post shown",
+    "posts shown"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "on-the-stand-1",
+     "line": "your first post at the Friday Stand",
+     "object_name": "The microphone",
+     "fit": [
+      61.1,
+      85.8,
+      117.8,
+      137.9
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 3,
+     "art": "on-the-stand-2",
+     "line": "3 posts at the Friday Stand",
+     "object_name": "The mic on its stand",
+     "fit": [
+      56.5,
+      42.0,
+      127.0,
+      181.7
+     ],
+     "heart": [
+      0.52,
+      -0.0,
+      -98.9
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 6,
+     "art": "on-the-stand-3",
+     "line": "6 posts at the Friday Stand",
+     "object_name": "The stage",
+     "fit": [
+      22.5,
+      50.0,
+      195.0,
+      173.7
+     ],
+     "heart": [
+      0.9,
+      0.0,
+      -7.2
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 12,
+     "art": "on-the-stand-4",
+     "line": "12 posts at the Friday Stand",
+     "object_name": "The hall",
+     "fit": [
+      0.0,
+      38.3,
+      240.0,
+      185.4
+     ],
+     "heart": [
+      0.73,
+      0.0,
+      -2.4
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 25,
+     "art": "on-the-stand-5",
+     "line": "25 posts at the Friday Stand",
+     "object_name": "The grand theatre",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      223.7
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -12.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The rings leave the head one after another, each wider than the last.",
+      "groups": [
+       "o-beam",
+       "o-beams",
+       "o-crown",
+       "o-float",
+       "o-ring"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "joining-in",
+   "name": "Joining in",
+   "family": "azure",
+   "object": "a chair pulled up, a light on its seat",
+   "deed": "You commented on a colleague's post.",
+   "deed_other": "{name} commented on a colleague's post.",
+   "how": "Comment on a colleague's post.",
+   "unit": [
+    "comment",
+    "comments"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "joining-in-1",
+     "line": "your first comment on a colleague's post",
+     "object_name": "The chair",
+     "fit": [
+      61.5,
+      93.1,
+      117.0,
+      130.6
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 10,
+     "art": "joining-in-2",
+     "line": "10 comments on colleagues' posts",
+     "object_name": "The armchair",
+     "fit": [
+      46.5,
+      87.0,
+      147.0,
+      136.7
+     ],
+     "heart": [
+      1.0,
+      -0.2,
+      -12.0
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 40,
+     "art": "joining-in-3",
+     "line": "40 comments on colleagues' posts",
+     "object_name": "The pair at the table",
+     "fit": [
+      4.5,
+      88.0,
+      231.0,
+      135.7
+     ],
+     "heart": [
+      1.0,
+      -57.8,
+      10.0
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 120,
+     "art": "joining-in-4",
+     "line": "120 comments on colleagues' posts",
+     "object_name": "The lounge",
+     "fit": [
+      0.0,
+      28.0,
+      240.0,
+      195.7
+     ],
+     "heart": [
+      0.5,
+      -53.0,
+      -12.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 300,
+     "art": "joining-in-5",
+     "line": "300 comments on colleagues' posts",
+     "object_name": "The round table",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      223.7
+     ],
+     "heart": [
+      1.0,
+      -2.0,
+      -6.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The chandelier's light runs round the chairs, lighting each seat in turn.",
+      "groups": [
+       "o-beam",
+       "o-crown",
+       "o-float",
+       "o-orb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "back-and-forth",
+   "name": "Back and forth",
+   "family": "azure",
+   "object": "a loop that never ends",
+   "deed": "You and a colleague replied to each other.",
+   "deed_other": "{name} and a colleague replied to each other.",
+   "how": "Reply to a colleague who replied to you.",
+   "unit": [
+    "colleague",
+    "colleagues"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "back-and-forth-1",
+     "line": "your first back and forth with a colleague",
+     "object_name": "The two rings",
+     "fit": [
+      56.5,
+      141.7,
+      127.0,
+      82.0
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 4,
+     "art": "back-and-forth-2",
+     "line": "4 colleagues you trade replies with",
+     "object_name": "The figure of eight",
+     "fit": [
+      37.0,
+      55.5,
+      166.0,
+      168.2
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -47.5
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 10,
+     "art": "back-and-forth-3",
+     "line": "10 colleagues you trade replies with",
+     "object_name": "The chain of three",
+     "fit": [
+      16.5,
+      90.5,
+      207.0,
+      133.2
+     ],
+     "heart": [
+      0.84,
+      0.0,
+      12.2
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 20,
+     "art": "back-and-forth-4",
+     "line": "20 colleagues you trade replies with",
+     "object_name": "The woven ring",
+     "fit": [
+      0.0,
+      26.5,
+      240.0,
+      197.2
+     ],
+     "heart": [
+      1.0,
+      19.9,
+      -53.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 40,
+     "art": "back-and-forth-5",
+     "line": "40 colleagues you trade replies with",
+     "object_name": "The endless knot",
+     "fit": [
+      4.5,
+      0.0,
+      231.0,
+      223.7
+     ],
+     "heart": [
+      1.0,
+      -19.9,
+      56.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The light runs the knot without end, its head brightening at each crossing.",
+      "groups": [
+       "o-arc",
+       "o-beam",
+       "o-crown",
+       "o-float"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "good-answer",
+   "name": "Good answer",
+   "family": "azure",
+   "object": "a lighthouse",
+   "deed": "You answered a colleague's question.",
+   "deed_other": "{name} answered a colleague's question.",
+   "how": "Answer a colleague's question.",
+   "unit": [
+    "answer",
+    "answers"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "good-answer-1",
+     "line": "your first answer to a colleague's question",
+     "object_name": "The lighthouse",
+     "fit": [
+      72.5,
+      91.1,
+      95.0,
+      132.6
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 5,
+     "art": "good-answer-2",
+     "line": "5 colleagues' questions answered",
+     "object_name": "The rock",
+     "fit": [
+      29.5,
+      55.1,
+      181.0,
+      168.6
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -22.0
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 15,
+     "art": "good-answer-3",
+     "line": "15 colleagues' questions answered",
+     "object_name": "The station",
+     "fit": [
+      2.5,
+      41.1,
+      235.0,
+      182.6
+     ],
+     "heart": [
+      1.0,
+      -20.0,
+      2.0
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 35,
+     "art": "good-answer-4",
+     "line": "35 colleagues' questions answered",
+     "object_name": "The harbour",
+     "fit": [
+      0.0,
+      5.1,
+      240.0,
+      218.6
+     ],
+     "heart": [
+      1.0,
+      70.0,
+      -6.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 70,
+     "art": "good-answer-5",
+     "line": "70 colleagues' questions answered",
+     "object_name": "The great beacon",
+     "fit": [
+      29.5,
+      0.0,
+      181.0,
+      223.7
+     ],
+     "heart": [
+      1.0,
+      -50.0,
+      -8.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The beam sweeps a full turn and the ships blink in answer.",
+      "groups": [
+       "o-beams",
+       "o-crown",
+       "o-ring",
+       "o-ship"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "wide-circle",
+   "name": "Wide circle",
+   "family": "azure",
+   "object": "a ring of lights",
+   "deed": "You talked with many different colleagues.",
+   "deed_other": "{name} talked with many different colleagues.",
+   "how": "Comment on or react to the posts of three different colleagues.",
+   "unit": [
+    "colleague",
+    "colleagues"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 3,
+     "art": "wide-circle-1",
+     "line": "3 colleagues you talked with",
+     "object_name": "The ring of six",
+     "fit": [
+      56.5,
+      109.1,
+      127.0,
+      114.6
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 10,
+     "art": "wide-circle-2",
+     "line": "10 colleagues you talked with",
+     "object_name": "The ring of twelve",
+     "fit": [
+      48.0,
+      46.0,
+      144.0,
+      177.7
+     ],
+     "heart": [
+      1.0,
+      -0.0,
+      -26.0
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 20,
+     "art": "wide-circle-3",
+     "line": "20 colleagues you talked with",
+     "object_name": "The two rings",
+     "fit": [
+      29.5,
+      49.5,
+      181.0,
+      174.2
+     ],
+     "heart": [
+      0.71,
+      0.0,
+      -12.4
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 35,
+     "art": "wide-circle-4",
+     "line": "35 colleagues you talked with",
+     "object_name": "The constellation",
+     "fit": [
+      0.0,
+      27.5,
+      240.0,
+      196.2
+     ],
+     "heart": [
+      0.55,
+      0.0,
+      -50.1
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 50,
+     "art": "wide-circle-5",
+     "line": "50 colleagues you talked with",
+     "object_name": "The orrery",
+     "fit": [
+      4.5,
+      6.0,
+      231.0,
+      217.7
+     ],
+     "heart": [
+      1.0,
+      -5.4,
+      -14.7
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The rings turn slowly and the beads light one after another round each ring.",
+      "groups": [
+       "o-chase",
+       "o-crown",
+       "o-float",
+       "o-orbit"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "across-teams",
+   "name": "Across teams",
+   "family": "azure",
+   "object": "a bridge",
+   "deed": "You talked with people in other departments.",
+   "deed_other": "{name} talked with people in other departments.",
+   "how": "Comment on or react to posts from two departments.",
+   "unit": [
+    "department",
+    "departments"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 2,
+     "art": "across-teams-1",
+     "line": "2 departments you talked with",
+     "object_name": "The footbridge",
+     "fit": [
+      56.5,
+      113.8,
+      127.0,
+      109.9
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 4,
+     "art": "across-teams-2",
+     "line": "4 departments you talked with",
+     "object_name": "The bridge with its lamps",
+     "fit": [
+      21.5,
+      71.4,
+      197.0,
+      152.3
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -1.0
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 6,
+     "art": "across-teams-3",
+     "line": "6 departments you talked with",
+     "object_name": "The two-arch bridge",
+     "fit": [
+      2.5,
+      95.5,
+      235.0,
+      128.2
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -1.0
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 8,
+     "art": "across-teams-4",
+     "line": "8 departments you talked with",
+     "object_name": "The bridge between towers",
+     "fit": [
+      0.0,
+      37.5,
+      240.0,
+      186.2
+     ],
+     "heart": [
+      0.87,
+      0.0,
+      -51.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 9,
+     "art": "across-teams-5",
+     "line": "every department at BriteCo",
+     "object_name": "The great bridge",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      223.7
+     ],
+     "heart": [
+      0.56,
+      0.0,
+      10.6
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The lights cross back and forth and the cables shimmer in sequence.",
+      "groups": [
+       "o-beam",
+       "o-cross",
+       "o-crown",
+       "o-float"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "bright-sparks",
+   "name": "Bright sparks",
+   "family": "rose",
+   "object": "a globe of sparks",
+   "deed": "You reacted to a colleague's post.",
+   "deed_other": "{name} reacted to a colleague's post.",
+   "how": "React to a colleague's post.",
+   "unit": [
+    "reaction",
+    "reactions"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "bright-sparks-1",
+     "line": "your first reaction to a colleague's post",
+     "object_name": "The sparkler",
+     "fit": [
+      60.1,
+      91.9,
+      119.8,
+      130.1
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 10,
+     "art": "bright-sparks-2",
+     "line": "10 reactions to colleagues' posts",
+     "object_name": "The sparkler's burst",
+     "fit": [
+      70.0,
+      40.4,
+      100.0,
+      181.6
+     ],
+     "heart": [
+      0.26,
+      0.0,
+      -110.4
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 40,
+     "art": "bright-sparks-3",
+     "line": "40 reactions to colleagues' posts",
+     "object_name": "The three sparklers",
+     "fit": [
+      45.2,
+      43.0,
+      149.7,
+      179.0
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -9.0
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 120,
+     "art": "bright-sparks-4",
+     "line": "120 reactions to colleagues' posts",
+     "object_name": "The fountain firework",
+     "fit": [
+      0.0,
+      99.0,
+      240.0,
+      123.0
+     ],
+     "heart": [
+      0.87,
+      0.0,
+      35.9
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 300,
+     "art": "bright-sparks-5",
+     "line": "300 reactions to colleagues' posts",
+     "object_name": "The grand finale",
+     "fit": [
+      0.0,
+      13.0,
+      240.0,
+      209.0
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -78.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The burst blooms and its sparks fall, then it blooms again.",
+      "groups": [
+       "o-arc",
+       "o-crown",
+       "o-firefly",
+       "o-float",
+       "o-rise"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "well-deserved",
+   "name": "Well deserved",
+   "family": "rose",
+   "object": "a wreath holding one light",
+   "deed": "You gave a colleague a shout-out.",
+   "deed_other": "{name} gave a colleague a shout-out.",
+   "how": "Give a colleague a shout-out on BriteRewards.",
+   "unit": [
+    "shout-out",
+    "shout-outs"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "well-deserved-1",
+     "line": "your first shout-out for a colleague",
+     "object_name": "The medal",
+     "fit": [
+      59.2,
+      92.3,
+      121.6,
+      129.7
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 5,
+     "art": "well-deserved-2",
+     "line": "5 shout-outs given",
+     "object_name": "The medal on its ribbon",
+     "fit": [
+      50.0,
+      47.0,
+      140.0,
+      175.0
+     ],
+     "heart": [
+      0.75,
+      -0.0,
+      -15.5
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 15,
+     "art": "well-deserved-3",
+     "line": "15 shout-outs given",
+     "object_name": "The trophy cup",
+     "fit": [
+      20.0,
+      51.0,
+      200.0,
+      171.1
+     ],
+     "heart": [
+      0.59,
+      0.0,
+      -68.2
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 40,
+     "art": "well-deserved-4",
+     "line": "40 shout-outs given",
+     "object_name": "The podium",
+     "fit": [
+      0.0,
+      44.0,
+      240.0,
+      178.0
+     ],
+     "heart": [
+      0.7,
+      0.0,
+      -48.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 100,
+     "art": "well-deserved-5",
+     "line": "100 shout-outs given",
+     "object_name": "The triumphal column",
+     "fit": [
+      21.0,
+      0.0,
+      198.0,
+      222.0
+     ],
+     "heart": [
+      1.0,
+      -0.0,
+      -72.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The wreath turns and its leaves light pair by pair from the stem.",
+      "groups": [
+       "o-beam",
+       "o-crown",
+       "o-float",
+       "o-wreath"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "best-wishes",
+   "name": "Best wishes",
+   "family": "rose",
+   "object": "a candle in its holder",
+   "deed": "You wished a colleague well on a birthday or a work anniversary.",
+   "deed_other": "{name} wished a colleague well on a birthday or a work anniversary.",
+   "how": "Wish a colleague a happy birthday or a happy work anniversary.",
+   "unit": [
+    "wish",
+    "wishes"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "best-wishes-1",
+     "line": "your first wish for a colleague",
+     "object_name": "The candle in its holder",
+     "fit": [
+      58.0,
+      91.0,
+      124.0,
+      131.0
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 6,
+     "art": "best-wishes-2",
+     "line": "6 wishes for colleagues",
+     "object_name": "The candelabra",
+     "fit": [
+      54.0,
+      26.0,
+      132.0,
+      196.0
+     ],
+     "heart": [
+      0.74,
+      0.0,
+      -95.6
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 20,
+     "art": "best-wishes-3",
+     "line": "20 wishes for colleagues",
+     "object_name": "The cake",
+     "fit": [
+      28.0,
+      68.0,
+      184.0,
+      154.0
+     ],
+     "heart": [
+      0.68,
+      0.0,
+      -12.4
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 50,
+     "art": "best-wishes-4",
+     "line": "50 wishes for colleagues",
+     "object_name": "The party table",
+     "fit": [
+      0.0,
+      27.0,
+      240.0,
+      195.0
+     ],
+     "heart": [
+      0.74,
+      0.0,
+      -48.9
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 100,
+     "art": "best-wishes-5",
+     "line": "100 wishes for colleagues",
+     "object_name": "The celebration",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      222.0
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -18.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The candles flicker and the balloons rise and drift.",
+      "groups": [
+       "o-crown",
+       "o-flame",
+       "o-float",
+       "o-rise"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "warm-welcome",
+   "name": "Warm welcome",
+   "family": "rose",
+   "object": "a home with its doorway lit",
+   "deed": "You welcomed a new hire on their welcome post.",
+   "deed_other": "{name} welcomed a new hire on the welcome post.",
+   "how": "Welcome a new hire on their welcome post.",
+   "unit": [
+    "welcome",
+    "welcomes"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "warm-welcome-1",
+     "line": "your first welcome to a new colleague",
+     "object_name": "The house",
+     "fit": [
+      63.0,
+      95.0,
+      114.0,
+      127.0
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 3,
+     "art": "warm-welcome-2",
+     "line": "3 new colleagues welcomed",
+     "object_name": "The cottage",
+     "fit": [
+      44.0,
+      77.8,
+      152.0,
+      144.2
+     ],
+     "heart": [
+      1.0,
+      0,
+      0
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 8,
+     "art": "warm-welcome-3",
+     "line": "8 new colleagues welcomed",
+     "object_name": "The lane",
+     "fit": [
+      1.0,
+      96.0,
+      238.0,
+      126.0
+     ],
+     "heart": [
+      0.78,
+      0,
+      0
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 15,
+     "art": "warm-welcome-4",
+     "line": "15 new colleagues welcomed",
+     "object_name": "The village square",
+     "fit": [
+      0.0,
+      76.0,
+      240.0,
+      146.0
+     ],
+     "heart": [
+      0.6,
+      0,
+      -2
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 25,
+     "art": "warm-welcome-5",
+     "line": "25 new colleagues welcomed",
+     "object_name": "The town on the hill",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      222.0
+     ],
+     "heart": [
+      0.92,
+      0,
+      -6
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The windows light one by one up the hill and a band of light travels the path from the open door.",
+      "groups": [
+       "o-crown",
+       "o-door",
+       "o-path",
+       "o-road"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "first-cheer",
+   "name": "First cheer",
+   "family": "rose",
+   "object": "a new shoot",
+   "deed": "You cheered a colleague's very first post.",
+   "deed_other": "{name} cheered a colleague's very first post.",
+   "how": "React to or comment on a colleague's very first post.",
+   "unit": [
+    "first post",
+    "first posts"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "first-cheer-1",
+     "line": "your first cheer for a colleague's first post",
+     "object_name": "The sprout",
+     "fit": [
+      58.0,
+      96.4,
+      124.0,
+      125.6
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 3,
+     "art": "first-cheer-2",
+     "line": "3 first posts cheered",
+     "object_name": "The seedling",
+     "fit": [
+      61.9,
+      41.8,
+      118.0,
+      180.2
+     ],
+     "heart": [
+      0.64,
+      0.9,
+      -93.4
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 7,
+     "art": "first-cheer-3",
+     "line": "7 first posts cheered",
+     "object_name": "The sapling",
+     "fit": [
+      46.0,
+      33.0,
+      148.0,
+      189.0
+     ],
+     "heart": [
+      0.56,
+      0.0,
+      -76.4
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 14,
+     "art": "first-cheer-4",
+     "line": "14 first posts cheered",
+     "object_name": "The tree in bloom",
+     "fit": [
+      0.0,
+      36.6,
+      240.0,
+      185.4
+     ],
+     "heart": [
+      0.86,
+      -54.0,
+      96.5
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 28,
+     "art": "first-cheer-5",
+     "line": "28 first posts cheered",
+     "object_name": "The great tree",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      222.0
+     ],
+     "heart": [
+      0.93,
+      50.1,
+      -5.9
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The lanterns light in sequence from the trunk outward and petals fall.",
+      "groups": [
+       "o-crown",
+       "o-firefly",
+       "o-lantern",
+       "o-orb",
+       "o-path"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "showing-up",
+   "name": "Showing up",
+   "family": "amethyst",
+   "object": "a ticket",
+   "deed": "You went to a gathering.",
+   "deed_other": "{name} went to a gathering.",
+   "how": "Say Going to a gathering, then go.",
+   "unit": [
+    "gathering",
+    "gatherings"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "showing-up-1",
+     "line": "your first gathering",
+     "object_name": "The ticket",
+     "fit": [
+      67.3,
+      93.7,
+      105.4,
+      128.3
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 3,
+     "art": "showing-up-2",
+     "line": "3 gatherings",
+     "object_name": "The lanyard pass",
+     "fit": [
+      60.0,
+      25.5,
+      120.0,
+      196.5
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -26.0
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 8,
+     "art": "showing-up-3",
+     "line": "8 gatherings",
+     "object_name": "The entrance gate",
+     "fit": [
+      26.0,
+      62.0,
+      204.0,
+      160.0
+     ],
+     "heart": [
+      0.22,
+      -58.0,
+      -39.0
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 16,
+     "art": "showing-up-4",
+     "line": "16 gatherings",
+     "object_name": "The stand",
+     "fit": [
+      0.0,
+      71.0,
+      240.0,
+      151.0
+     ],
+     "heart": [
+      0.47,
+      27.3,
+      -53.9
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 30,
+     "art": "showing-up-5",
+     "line": "30 gatherings",
+     "object_name": "The stadium",
+     "fit": [
+      0.0,
+      0.9,
+      240.0,
+      221.1
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -44.8
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "A wave runs through the crowd's lights round the arena.",
+      "groups": [
+       "o-beam",
+       "o-beams",
+       "o-chase",
+       "o-crown",
+       "o-float"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "gather-round",
+   "name": "Gather round",
+   "family": "amethyst",
+   "object": "a campfire",
+   "deed": "You organised a gathering for your club.",
+   "deed_other": "{name} organised a gathering for a club.",
+   "how": "Organise a gathering for a club you run.",
+   "unit": [
+    "gathering",
+    "gatherings"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "gather-round-1",
+     "line": "your first gathering for your club",
+     "object_name": "The campfire",
+     "fit": [
+      65.8,
+      90.2,
+      108.4,
+      131.8
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 2,
+     "art": "gather-round-2",
+     "line": "2 gatherings for your club",
+     "object_name": "The bonfire",
+     "fit": [
+      43.0,
+      70.0,
+      154.0,
+      152.0
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -18.0
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 5,
+     "art": "gather-round-3",
+     "line": "5 gatherings for your club",
+     "object_name": "The camp",
+     "fit": [
+      0.0,
+      78.0,
+      240.0,
+      144.0
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      12.0
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 10,
+     "art": "gather-round-4",
+     "line": "10 gatherings for your club",
+     "object_name": "The night camp",
+     "fit": [
+      0.0,
+      45.5,
+      240.0,
+      176.5
+     ],
+     "heart": [
+      0.75,
+      0.0,
+      -9.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 18,
+     "art": "gather-round-5",
+     "line": "18 gatherings for your club",
+     "object_name": "The festival fire",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      222.0
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -2.5
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The fire breathes and the lanterns rise.",
+      "groups": [
+       "o-crown",
+       "o-lantern",
+       "o-rise"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "memory-keeper",
+   "name": "Memory keeper",
+   "family": "amethyst",
+   "object": "a jar of lights",
+   "deed": "You added a photo to a gathering's album.",
+   "deed_other": "{name} added a photo to a gathering's album.",
+   "how": "Add a photo to a gathering's album.",
+   "unit": [
+    "photo",
+    "photos"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "memory-keeper-1",
+     "line": "your first photo in a gathering's album",
+     "object_name": "The jar",
+     "fit": [
+      61.0,
+      95.5,
+      118.0,
+      126.5
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 6,
+     "art": "memory-keeper-2",
+     "line": "6 photos in gatherings' albums",
+     "object_name": "The big jar",
+     "fit": [
+      60.0,
+      66.2,
+      120.0,
+      155.8
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -2.0
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 20,
+     "art": "memory-keeper-3",
+     "line": "20 photos in gatherings' albums",
+     "object_name": "The three jars",
+     "fit": [
+      24.0,
+      56.2,
+      192.0,
+      165.8
+     ],
+     "heart": [
+      0.75,
+      0.0,
+      -42.0
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 50,
+     "art": "memory-keeper-4",
+     "line": "50 photos in gatherings' albums",
+     "object_name": "The cabinet of jars",
+     "fit": [
+      0.0,
+      39.0,
+      240.0,
+      183.1
+     ],
+     "heart": [
+      0.47,
+      0.0,
+      -5.7
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 110,
+     "art": "memory-keeper-5",
+     "line": "110 photos in gatherings' albums",
+     "object_name": "The glass pavilion",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      222.0
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -4.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The fireflies rise and circle the dome.",
+      "groups": [
+       "o-crown",
+       "o-firefly"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "found-your-people",
+   "name": "Found your people",
+   "family": "amethyst",
+   "object": "a club's banner",
+   "deed": "You joined a club.",
+   "deed_other": "{name} joined a club.",
+   "how": "Join a club.",
+   "unit": [
+    "club",
+    "clubs"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "found-your-people-1",
+     "line": "your first club",
+     "object_name": "The banner",
+     "fit": [
+      60.1,
+      88.4,
+      119.8,
+      133.6
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 2,
+     "art": "found-your-people-2",
+     "line": "2 clubs joined",
+     "object_name": "The standard",
+     "fit": [
+      58.0,
+      39.8,
+      124.0,
+      182.2
+     ],
+     "heart": [
+      0.74,
+      5.0,
+      -57.9
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 3,
+     "art": "found-your-people-3",
+     "line": "3 clubs joined",
+     "object_name": "The three banners",
+     "fit": [
+      31.0,
+      43.5,
+      178.0,
+      178.6
+     ],
+     "heart": [
+      0.8,
+      -4.0,
+      -36.4
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 5,
+     "art": "found-your-people-4",
+     "line": "5 clubs joined",
+     "object_name": "The pavilion",
+     "fit": [
+      0.0,
+      39.9,
+      240.0,
+      182.1
+     ],
+     "heart": [
+      0.39,
+      13.0,
+      -94.2
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 8,
+     "art": "found-your-people-5",
+     "line": "8 clubs joined",
+     "object_name": "The banner hall",
+     "fit": [
+      0.0,
+      0.0,
+      240.0,
+      222.0
+     ],
+     "heart": [
+      1.0,
+      -13.0,
+      83.7
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The banners ripple in turn as if a wind passed, the great one last.",
+      "groups": [
+       "o-beam",
+       "o-crown",
+       "o-flag",
+       "o-float"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "come-on-in",
+   "name": "Come on in",
+   "family": "amethyst",
+   "object": "a lantern",
+   "deed": "You welcomed a new member to your club.",
+   "deed_other": "{name} welcomed a new member to a club.",
+   "how": "Comment on a new member's first post in your club.",
+   "unit": [
+    "new member",
+    "new members"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "come-on-in-1",
+     "line": "your first welcome to a new club member",
+     "object_name": "The lantern",
+     "fit": [
+      70.0,
+      92.0,
+      100.0,
+      130.0
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 4,
+     "art": "come-on-in-2",
+     "line": "4 new members welcomed to your clubs",
+     "object_name": "The lamp post",
+     "fit": [
+      58.0,
+      60.6,
+      124.0,
+      161.4
+     ],
+     "heart": [
+      0.79,
+      0.0,
+      -52.8
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 9,
+     "art": "come-on-in-3",
+     "line": "9 new members welcomed to your clubs",
+     "object_name": "The gateway",
+     "fit": [
+      31.0,
+      47.6,
+      178.0,
+      174.4
+     ],
+     "heart": [
+      0.68,
+      -56.0,
+      -56.1
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 17,
+     "art": "come-on-in-4",
+     "line": "17 new members welcomed to your clubs",
+     "object_name": "The lantern path",
+     "fit": [
+      0.0,
+      32.0,
+      240.0,
+      190.0
+     ],
+     "heart": [
+      1.0,
+      6.0,
+      78.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 30,
+     "art": "come-on-in-5",
+     "line": "30 new members welcomed to your clubs",
+     "object_name": "The lantern gate",
+     "fit": [
+      0.0,
+      1.0,
+      240.0,
+      221.0
+     ],
+     "heart": [
+      1.0,
+      50.0,
+      -40.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The lanterns light from the centre outward and the great lantern's fan of light breathes.",
+      "groups": [
+       "o-beam",
+       "o-flame",
+       "o-float",
+       "o-path",
+       "o-rise"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "settled-in",
+   "name": "Settled in",
+   "family": "sapphire",
+   "object": "a lamp on your table",
+   "deed": "You made yourself at home: a photo, a cover, the tour, a hello on your welcome post, a post shared with a club.",
+   "deed_other": "{name} made BriteSide home: a photo, a cover, the tour, a hello on the welcome post, a post shared with a club.",
+   "how": "Choose a photo and a cover of your own, finish the tour, say hello on your welcome post, and share a post with a club.",
+   "unit": [
+    "first step",
+    "first steps"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "settled-in-1",
+     "line": "your first step to make BriteSide yours",
+     "object_name": "The lamp",
+     "fit": [
+      63.7,
+      94.2,
+      112.6,
+      127.8
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 2,
+     "art": "settled-in-2",
+     "line": "2 first steps taken",
+     "object_name": "The floor lamp",
+     "fit": [
+      62.0,
+      13.3,
+      116.0,
+      208.7
+     ],
+     "heart": [
+      0.55,
+      -0.0,
+      -128.7
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 3,
+     "art": "settled-in-3",
+     "line": "3 first steps taken",
+     "object_name": "The desk",
+     "fit": [
+      18.0,
+      26.0,
+      204.0,
+      196.0
+     ],
+     "heart": [
+      1.0,
+      -54.0,
+      68.0
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 4,
+     "art": "settled-in-4",
+     "line": "4 first steps taken",
+     "object_name": "The study",
+     "fit": [
+      0.0,
+      26.0,
+      240.0,
+      196.0
+     ],
+     "heart": [
+      0.96,
+      -28.2,
+      -4.6
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 5,
+     "art": "settled-in-5",
+     "line": "all five first steps taken",
+     "object_name": "The reading room",
+     "fit": [
+      14.0,
+      0.0,
+      212.0,
+      222.0
+     ],
+     "heart": [
+      0.83,
+      66.7,
+      -13.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The lamps light from both ends to the centre, the centre lamp's cone settles on the open book and the room breathes.",
+      "groups": [
+       "o-beam",
+       "o-chase",
+       "o-cone",
+       "o-crown",
+       "o-float"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "every-room",
+   "name": "Every room",
+   "family": "sapphire",
+   "object": "a compass star",
+   "deed": "You took part in a new part of BriteSide.",
+   "deed_other": "{name} took part in a new part of BriteSide.",
+   "how": "Take part in two parts of BriteSide: a post, a comment, a club, a gathering.",
+   "unit": [
+    "part",
+    "parts"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 2,
+     "art": "every-room-1",
+     "line": "2 parts of BriteSide",
+     "object_name": "The compass star",
+     "fit": [
+      58.0,
+      87.8,
+      124.0,
+      134.2
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 4,
+     "art": "every-room-2",
+     "line": "4 parts of BriteSide",
+     "object_name": "The compass rose",
+     "fit": [
+      50.8,
+      46.8,
+      138.4,
+      175.2
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -30.8
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 6,
+     "art": "every-room-3",
+     "line": "6 parts of BriteSide",
+     "object_name": "The compass in its case",
+     "fit": [
+      30.0,
+      42.0,
+      180.0,
+      180.0
+     ],
+     "heart": [
+      0.22,
+      0.0,
+      -25.9
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 7,
+     "art": "every-room-4",
+     "line": "7 parts of BriteSide",
+     "object_name": "The map table",
+     "fit": [
+      0.0,
+      62.8,
+      240.0,
+      159.2
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -28.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 8,
+     "art": "every-room-5",
+     "line": "every part of BriteSide",
+     "object_name": "The great globe",
+     "fit": [
+      6.0,
+      0.0,
+      228.0,
+      222.0
+     ],
+     "heart": [
+      0.5,
+      0.0,
+      -138.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The globe turns and its points light in turn, north, east, south, west and between.",
+      "groups": [
+       "o-beam",
+       "o-chase",
+       "o-crown",
+       "o-float"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "week-by-week",
+   "name": "Week by week",
+   "family": "sapphire",
+   "object": "a flight of steps",
+   "deed": "You took part in a week. The weeks never need to be in a row.",
+   "deed_other": "{name} took part in a week. The weeks never need to be in a row.",
+   "how": "Post or comment in four different weeks.",
+   "unit": [
+    "week",
+    "weeks"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 4,
+     "art": "week-by-week-1",
+     "line": "4 weeks taking part",
+     "object_name": "The three steps",
+     "fit": [
+      58.0,
+      101.8,
+      124.0,
+      120.2
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 12,
+     "art": "week-by-week-2",
+     "line": "12 weeks taking part",
+     "object_name": "The flight of seven",
+     "fit": [
+      50.0,
+      62.0,
+      140.0,
+      160.0
+     ],
+     "heart": [
+      0.98,
+      0.0,
+      -6.1
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 26,
+     "art": "week-by-week-3",
+     "line": "26 weeks taking part",
+     "object_name": "The staircase",
+     "fit": [
+      26.0,
+      30.0,
+      183.0,
+      192.0
+     ],
+     "heart": [
+      0.76,
+      -38.0,
+      1.1
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 52,
+     "art": "week-by-week-4",
+     "line": "52 weeks taking part",
+     "object_name": "The spiral stair",
+     "fit": [
+      0.0,
+      9.0,
+      240.0,
+      213.0
+     ],
+     "heart": [
+      1.0,
+      34.3,
+      -10.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 104,
+     "art": "week-by-week-5",
+     "line": "104 weeks taking part",
+     "object_name": "The tower stair",
+     "fit": [
+      21.0,
+      0.0,
+      198.0,
+      222.0
+     ],
+     "heart": [
+      0.2,
+      -43.3,
+      -18.4
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The lights climb one step at a time to the top, then the summit flares.",
+      "groups": [
+       "o-chase",
+       "o-crown",
+       "o-float",
+       "o-path"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "bright-idea",
+   "name": "Bright idea",
+   "family": "sapphire",
+   "object": "a prism",
+   "deed": "You shared an idea with the office. Only you see this one.",
+   "deed_other": null,
+   "how": "Put an idea in the suggestion box.",
+   "unit": [
+    "idea",
+    "ideas"
+   ],
+   "own_only": true,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "bright-idea-1",
+     "line": "your first idea for the office",
+     "object_name": "The prism",
+     "fit": [
+      58.0,
+      95.5,
+      124.0,
+      126.5
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 3,
+     "art": "bright-idea-2",
+     "line": "3 ideas shared",
+     "object_name": "The prism with its beam",
+     "fit": [
+      42.0,
+      59.8,
+      156.0,
+      162.2
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -30.0
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 6,
+     "art": "bright-idea-3",
+     "line": "6 ideas shared",
+     "object_name": "The prism array",
+     "fit": [
+      1.0,
+      59.8,
+      238.0,
+      162.2
+     ],
+     "heart": [
+      0.63,
+      -64.0,
+      14.8
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 12,
+     "art": "bright-idea-4",
+     "line": "12 ideas shared",
+     "object_name": "The optical bench",
+     "fit": [
+      0.0,
+      26.0,
+      240.0,
+      196.0
+     ],
+     "heart": [
+      0.49,
+      -0.9,
+      -64.1
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 25,
+     "art": "bright-idea-5",
+     "line": "25 ideas shared",
+     "object_name": "The great crystal",
+     "fit": [
+      6.0,
+      0.0,
+      228.0,
+      222.0
+     ],
+     "heart": [
+      0.9,
+      28.7,
+      -11.0
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The fan sweeps slowly across the floor and back.",
+      "groups": [
+       "o-beam",
+       "o-crown",
+       "o-fan",
+       "o-float"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "years-together",
+   "name": "Years together",
+   "family": "sapphire",
+   "object": "an hourglass",
+   "deed": "You completed a year at BriteCo.",
+   "deed_other": "{name} completed a year at BriteCo.",
+   "how": "Your first work anniversary lights it.",
+   "unit": [
+    "year",
+    "years"
+   ],
+   "own_only": false,
+   "steps": [
+    {
+     "n": 1,
+     "name": "First light",
+     "at": 1,
+     "art": "years-together-1",
+     "line": "your first year at BriteCo",
+     "object_name": "The hourglass",
+     "fit": [
+      66.0,
+      89.0,
+      108.0,
+      133.0
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Glow",
+     "at": 2,
+     "art": "years-together-2",
+     "line": "2 years at BriteCo",
+     "object_name": "The gimbal",
+     "fit": [
+      46.0,
+      66.8,
+      148.0,
+      155.2
+     ],
+     "heart": [
+      0.94,
+      0.0,
+      -14.4
+     ],
+     "ms": 1100
+    },
+    {
+     "n": 3,
+     "name": "Crystal",
+     "at": 3,
+     "art": "years-together-3",
+     "line": "3 years at BriteCo",
+     "object_name": "The clock",
+     "fit": [
+      31.0,
+      34.0,
+      201.0,
+      188.0
+     ],
+     "heart": [
+      0.55,
+      0.0,
+      -1.1
+     ],
+     "ms": 1600
+    },
+    {
+     "n": 4,
+     "name": "Opal",
+     "at": 5,
+     "art": "years-together-4",
+     "line": "5 years at BriteCo",
+     "object_name": "The hall of years",
+     "fit": [
+      0.0,
+      26.0,
+      240.0,
+      196.0
+     ],
+     "heart": [
+      1.0,
+      0.0,
+      -16.0
+     ],
+     "ms": 2200
+    },
+    {
+     "n": 5,
+     "name": "Radiant",
+     "at": 10,
+     "art": "years-together-5",
+     "line": "10 years at BriteCo",
+     "object_name": "The clock tower",
+     "fit": [
+      21.0,
+      0.0,
+      198.0,
+      222.0
+     ],
+     "heart": [
+      0.73,
+      0.0,
+      -7.5
+     ],
+     "ms": 3000,
+     "act": {
+      "say": "The hands turn a year in a breath, the hourglass turns over once and the bell swings.",
+      "groups": [
+       "o-beam",
+       "o-bell",
+       "o-crown",
+       "o-float",
+       "o-orb",
+       "o-sand"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

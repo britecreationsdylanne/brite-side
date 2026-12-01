@@ -9,22 +9,33 @@ venv/
 .venv/
 env/
 ENV/
-__pycache__/
-*.py[cod]
+# REL-LOCK: Docker matches each pattern against the whole path from the context root, so cache, log
+# and system files are written with **/ to reach every folder (static/.DS_Store would be served).
+**/__pycache__/
+**/*.py[cod]
 *.so
 .vscode/
 .idea/
-*.log
-.DS_Store
-Thumbs.db
+**/*.log
+**/.DS_Store
+**/Thumbs.db
 node_modules/
 
-# Local-only artifacts / credentials that must never ship
-*-key.json
-*_key.json
-service-account*.json
-gcp-credentials*.json
-credentials.json
+# Local-only artifacts / credentials that must never ship, in any folder
+**/*-key.json
+**/*_key.json
+**/service-account*.json
+**/gcp-credentials*.json
+**/credentials.json
 
 # Owner-private folder (changelog, proposals, dev data) never ships
 local-only/
+
+# D79-49: a computer's own local-testing CA and its keys never ship
+.lan-ca/
+
+# Owner-private working rules and local Claude Code settings never ship
+# (same law as the zip handoff); START-HERE is receiver doc, not app code
+.claude/
+CLAUDE.md
+START-HERE.md

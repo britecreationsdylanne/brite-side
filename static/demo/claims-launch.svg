@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="Avenir, Helvetica, Arial, sans-serif">
+<rect width="1200" height="800" fill="#FFFFFF"/>
+<rect width="1200" height="120" fill="#272D3F"/>
+<text x="60" y="78" font-size="44" font-weight="700" fill="#FFFFFF">Claims intake, the new flow</text>
+<g>
+<rect x="100" y="560" width="120" height="140" rx="10" fill="#A9C1CB"/>
+<rect x="280" y="480" width="120" height="220" rx="10" fill="#31D7CA"/>
+<rect x="460" y="400" width="120" height="300" rx="10" fill="#018181"/>
+<rect x="640" y="330" width="120" height="370" rx="10" fill="#272D3F"/>
+<rect x="820" y="240" width="120" height="460" rx="10" fill="#FC883A"/>
+</g>
+<text x="100" y="200" font-size="30" fill="#272D3F">Renewals touched by hand, week by week: falling.</text>
+<path d="M120 300 L1000 190" stroke="#FC883A" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 18"/>
+</svg>

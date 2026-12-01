@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="Avenir, Helvetica, Arial, sans-serif">
+<rect width="1200" height="800" fill="#0E2A3A"/>
+<text x="70" y="110" font-size="52" font-weight="700" fill="#FFFFFF">Renewal pipeline</text>
+<text x="70" y="160" font-size="28" fill="#A9C1CB">Every policy, one clean line</text>
+<g stroke-linecap="round">
+<line x1="120" y1="620" x2="1080" y2="620" stroke="#18475D" stroke-width="4"/>
+<polyline points="120,560 300,540 480,470 660,430 840,330 1080,240" stroke="#31D7CA" stroke-width="10" fill="none"/>
+<polyline points="120,600 300,590 480,560 660,540 840,500 1080,470" stroke="#FC883A" stroke-width="8" fill="none" opacity="0.9"/>
+</g>
+<g fill="#31D7CA"><circle cx="480" cy="470" r="12"/><circle cx="840" cy="330" r="12"/><circle cx="1080" cy="240" r="12"/></g>
+</svg>

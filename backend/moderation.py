@@ -14,16 +14,26 @@ post or comment is written, in-process, with no delay and no external call.
 """
 import re
 
-# Root words; `_WORD_RE` matches whole words with common suffixes, in any
-# case, with repeated letters collapsed ("fuuuck") and common leet swaps.
-_ROOTS = [
-    'fuck', 'motherfuck', 'shit', 'bullshit', 'cunt', 'asshole', 'dickhead', 'bitch', 'bastard',
-    'whore', 'slut', 'cock', 'pussy', 'twat', 'wanker', 'prick', 'jackass', 'dumbass',
-    'nigger', 'nigga', 'faggot', 'fag', 'retard', 'spic', 'chink', 'kike', 'wetback', 'tranny',
+# Root words; `_WORD_RE` matches whole words, in any case, with repeated
+# letters collapsed ("fuuuck") and common leet swaps.
+#
+# D78-126: the roots come in two families, because
+# one suffix group cannot serve both. Words that genuinely inflect keep the
+# full group; the short slur roots take a plural 's' and nothing else, so
+# "spicy", "spices", "spicier" and "cocky" are everyday words again while
+# "spics" and "cocks" are still caught.
+_ROOTS_INFLECT = [
+    'fuck', 'motherfuck', 'shit', 'bullshit', 'asshole', 'dickhead', 'bitch', 'bastard',
+    'whore', 'slut', 'pussy', 'wanker', 'prick', 'jackass', 'dumbass',
+    'nigger', 'nigga', 'faggot', 'retard', 'wetback', 'tranny',
     'porn', 'porno', 'hentai', 'blowjob', 'handjob', 'cumshot', 'dildo', 'orgasm', 'nude', 'nudes', 'xxx',
 ]
+_ROOTS_EXACT = ['cunt', 'cock', 'twat', 'fag', 'spic', 'chink', 'kike']
+_ROOTS = _ROOTS_INFLECT + _ROOTS_EXACT
 _LEET = {'0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', '$': 's', '!': 'i'}
-_WORD_RE = re.compile(r'\b(' + '|'.join(re.escape(r) for r in _ROOTS) + r')(s|es|ed|ing|er|ers|y|ier|ies)?\b', re.I)
+_WORD_RE = re.compile(
+    r'\b(?:(' + '|'.join(re.escape(r) for r in _ROOTS_INFLECT) + r')(?:s|es|ed|ing|er|ers|y|ier|ies)?'
+    r'|(' + '|'.join(re.escape(r) for r in _ROOTS_EXACT) + r')s?)\b', re.I)
 
 
 def _normalize(text):
@@ -41,7 +51,24 @@ def check_text(text):
     for candidate in (text, _normalize(text)):
         m = _WORD_RE.search(candidate)
         if m:
-            return m.group(1).lower()
+            return (m.group(1) or m.group(2)).lower()
+    return ''
+
+
+def house_rules_refusal(fields):
+    """D78-2107: the refusal for words a door is about to store, or ''.
+
+    `fields` is a list of (noun, text) pairs in the order the form shows
+    them; the first text whose words break the house rules is named in the
+    sentence ("That name breaks the house rules ..."), the D78-1911 grammar
+    chat names already speak. Group names and descriptions, the request
+    ticket's messages, event names, descriptions and locations, milestone
+    titles and descriptions, and reminder titles and messages all ask here,
+    so nothing a teammate reads on a group page, an event corner, the
+    calendar or the reminders rail skips the check a post and a comment meet."""
+    for noun, text in fields:
+        if isinstance(text, str) and check_text(text):
+            return f'That {noun} breaks the house rules (vulgar or explicit language). Please rephrase.'
     return ''
 
 

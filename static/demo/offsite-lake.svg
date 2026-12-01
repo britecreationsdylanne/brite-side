@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="Avenir, Helvetica, Arial, sans-serif">
+<rect width="1200" height="800" fill="#0E2A3A"/>
+<circle cx="950" cy="180" r="90" fill="#FFE5D9"/>
+<path d="M0 520 L260 300 L470 500 L640 340 L900 560 L1200 430 V800 H0 Z" fill="#18475D"/>
+<path d="M0 620 L320 480 L640 640 L980 500 L1200 590 V800 H0 Z" fill="#272D3F"/>
+<rect y="640" width="1200" height="160" fill="#31D7CA" opacity="0.25"/>
+<path d="M80 700 q40 -18 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#31D7CA" stroke-width="6" fill="none" opacity="0.7"/>
+<text x="70" y="120" font-size="64" font-weight="700" fill="#FFFFFF">Summer offsite 2026</text>
+<text x="70" y="170" font-size="30" fill="#A9C1CB">Lakeside, all of us, zero laptops</text>
+</svg>

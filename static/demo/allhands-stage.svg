@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="Avenir, Helvetica, Arial, sans-serif">
+<rect width="1200" height="800" fill="#272D3F"/>
+<rect x="140" y="140" width="920" height="430" rx="24" fill="#0E2A3A"/>
+<rect x="180" y="180" width="840" height="330" rx="14" fill="#31D7CA" opacity="0.14"/>
+<text x="600" y="330" font-size="84" font-weight="700" fill="#31D7CA" text-anchor="middle">ALL HANDS</text>
+<text x="600" y="410" font-size="40" fill="#FFFFFF" text-anchor="middle">The quarter in review</text>
+<g fill="#A9C1CB"><circle cx="330" cy="660" r="34"/><circle cx="440" cy="660" r="34"/><circle cx="550" cy="660" r="34"/><circle cx="660" cy="660" r="34"/><circle cx="770" cy="660" r="34"/><circle cx="880" cy="660" r="34"/></g>
+<circle cx="600" cy="120" r="26" fill="#FC883A"/>
+</svg>
